@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bundle.schema.json",
+  "title": "OmniXR preset catalog (presets.catalog.json), format_version 1",
+  "description": "Editor aid only. SPEC.md is normative; when the two disagree, SPEC.md wins and this file is wrong. This schema cannot express the JSON layer of section 2 (duplicate keys, number forms, non-finite numbers, nesting depth, control and unassigned code points), the calendar check of the timestamp, the required sort order by (headset_id, id), byte equality with the canonical encoding, duplicate preset ids across the array, or the 8 MiB size limit. Presets are validated by preset.schema.json; a preset that fails there is skipped by the app, while a failing envelope rejects the whole catalog.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format_version",
+    "source_version",
+    "source_commit",
+    "generated_at",
+    "presets"
+  ],
+  "properties": {
+    "format_version": {
+      "description": "Must be 1; any other value is refused as bundle.unsupported_format_version before the other fields are read.",
+      "const": 1
+    },
+    "source_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "source_commit": {
+      "$ref": "#/$defs/sha40"
+    },
+    "generated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "presets": {
+      "description": "Presets as validated, sorted by (headset_id, id) ascending. More than 2000 is bundle.too_many_presets.",
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "$ref": "preset.schema.json"
+      }
+    }
+  },
+  "$defs": {
+    "semver": {
+      "description": "SemVer 2.0.0 without build metadata, 1-64 characters. Precedence ordering is not checked here.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "sha40": {
+      "description": "Lowercase hex Git commit id.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "timestamp": {
+      "description": "UTC timestamp; whether the date and time exist is not checked here.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    }
+  }
+}

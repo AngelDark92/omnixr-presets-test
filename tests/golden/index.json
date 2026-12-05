@@ -1,0 +1,1254 @@
+{
+  "format_version": 1,
+  "cases": [
+    {
+      "id": "bundle-not-canonical",
+      "kind": "bundle",
+      "file": "bundle/not-canonical.json",
+      "expect": "reject",
+      "code": "bundle.not_canonical",
+      "rule": "The bytes are pretty-printed instead of the canonical encoding of the parsed bundle."
+    },
+    {
+      "id": "bundle-not-sorted",
+      "kind": "bundle",
+      "file": "bundle/not-sorted.json",
+      "expect": "reject",
+      "code": "bundle.not_sorted",
+      "rule": "presets is ordered fixture-b then fixture-a, not by (headset_id, id)."
+    },
+    {
+      "id": "bundle-ok-catalog",
+      "kind": "bundle",
+      "file": "bundle/ok-catalog.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "The canonical catalog with one valid preset is accepted."
+    },
+    {
+      "id": "bundle-too-many-presets",
+      "kind": "bundle",
+      "file": "bundle/too-many-presets.json",
+      "expect": "reject",
+      "code": "bundle.too_many_presets",
+      "rule": "The bundle holds 2001 presets, above the limit of 2000."
+    },
+    {
+      "id": "bundle-unsupported-format-version",
+      "kind": "bundle",
+      "file": "bundle/unsupported-format-version.json",
+      "expect": "reject",
+      "code": "bundle.unsupported_format_version",
+      "rule": "format_version is 2; only 1 is supported."
+    },
+    {
+      "id": "field-control-character",
+      "kind": "preset",
+      "file": "preset/field-control-character.json",
+      "expect": "reject",
+      "code": "field.control_character",
+      "rule": "changelog contains the control character U+0007."
+    },
+    {
+      "id": "field-duplicate-item",
+      "kind": "preset",
+      "file": "preset/field-duplicate-item.json",
+      "expect": "reject",
+      "code": "field.duplicate_item",
+      "rule": "authors repeats the same handle."
+    },
+    {
+      "id": "field-enum",
+      "kind": "preset",
+      "file": "preset/field-enum.json",
+      "expect": "reject",
+      "code": "field.enum",
+      "rule": "tested_streaming_host is steamvr; the allowed spellings are SteamVr and OmniXr."
+    },
+    {
+      "id": "field-length",
+      "kind": "preset",
+      "file": "preset/field-length.json",
+      "expect": "reject",
+      "code": "field.length",
+      "rule": "title is 81 characters, above the limit of 80."
+    },
+    {
+      "id": "field-missing",
+      "kind": "preset",
+      "file": "preset/field-missing.json",
+      "expect": "reject",
+      "code": "field.missing",
+      "rule": "The required field changelog is absent."
+    },
+    {
+      "id": "field-pattern",
+      "kind": "preset",
+      "file": "preset/field-pattern.json",
+      "expect": "reject",
+      "code": "field.pattern",
+      "rule": "id does not match the preset_id pattern (uppercase and an underscore)."
+    },
+    {
+      "id": "field-range",
+      "kind": "preset",
+      "file": "preset/field-range.json",
+      "expect": "reject",
+      "code": "field.range",
+      "rule": "revision is 0, below the range 1..1000000."
+    },
+    {
+      "id": "field-type",
+      "kind": "preset",
+      "file": "preset/field-type.json",
+      "expect": "reject",
+      "code": "field.type",
+      "rule": "revision is a string, not an integer."
+    },
+    {
+      "id": "field-unknown",
+      "kind": "preset",
+      "file": "preset/field-unknown.json",
+      "expect": "reject",
+      "code": "field.unknown",
+      "rule": "The preset has the key extra_key, which section 4 does not define."
+    },
+    {
+      "id": "json-bom",
+      "kind": "preset",
+      "file": "preset/json-bom.json",
+      "expect": "reject",
+      "code": "json.bom",
+      "rule": "The file starts with a byte order mark."
+    },
+    {
+      "id": "json-duplicate-key",
+      "kind": "preset",
+      "file": "preset/json-duplicate-key.json",
+      "expect": "reject",
+      "code": "json.duplicate_key",
+      "rule": "A nested object repeats the key gpu_model."
+    },
+    {
+      "id": "json-invalid-syntax",
+      "kind": "preset",
+      "file": "preset/json-invalid-syntax.json",
+      "expect": "reject",
+      "code": "json.invalid_syntax",
+      "rule": "Trailing data follows the JSON value."
+    },
+    {
+      "id": "json-invalid-utf8",
+      "kind": "preset",
+      "file": "preset/json-invalid-utf8.json",
+      "expect": "reject",
+      "code": "json.invalid_utf8",
+      "rule": "The file contains a byte sequence that is not valid UTF-8."
+    },
+    {
+      "id": "json-non-finite-number",
+      "kind": "preset",
+      "file": "preset/json-non-finite-number.json",
+      "expect": "reject",
+      "code": "json.non_finite_number",
+      "rule": "A settings value is written as the NaN literal."
+    },
+    {
+      "id": "json-number-form",
+      "kind": "preset",
+      "file": "preset/json-number-form.json",
+      "expect": "reject",
+      "code": "json.number_form",
+      "rule": "A settings value uses an exponent."
+    },
+    {
+      "id": "json-number-range",
+      "kind": "preset",
+      "file": "preset/json-number-range.json",
+      "expect": "reject",
+      "code": "json.number_range",
+      "rule": "A settings value is an integer above 2^53."
+    },
+    {
+      "id": "json-root-not-object",
+      "kind": "preset",
+      "file": "preset/json-root-not-object.json",
+      "expect": "reject",
+      "code": "json.root_not_object",
+      "rule": "The root value is an array, not an object."
+    },
+    {
+      "id": "json-too-deep",
+      "kind": "preset",
+      "file": "preset/json-too-deep.json",
+      "expect": "reject",
+      "code": "json.too_deep",
+      "rule": "A settings value nests arrays 17 levels deep, above the limit of 16."
+    },
+    {
+      "id": "json-too-large",
+      "kind": "preset",
+      "file": "preset/json-too-large.json",
+      "expect": "reject",
+      "code": "json.too_large",
+      "rule": "The preset file is 65537 bytes, above the 64 KiB limit of section 7."
+    },
+    {
+      "id": "preset-allowed-eye-tracking-content",
+      "kind": "preset",
+      "file": "preset/allowed-eye-tracking-content.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "The retired rules below headset.eye_tracking.content carry covers false, so the ancestor path is not settings.path_covers_denied."
+    },
+    {
+      "id": "preset-allowed-eye-tracking-forward-to-vrchat",
+      "kind": "preset",
+      "file": "preset/allowed-eye-tracking-forward-to-vrchat.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "The settings path headset.eye_tracking.content.forward_to_vrchat is allowed on purpose (5.5)."
+    },
+    {
+      "id": "preset-allowed-eye-tracking-share-with-pc-applications",
+      "kind": "preset",
+      "file": "preset/allowed-eye-tracking-share-with-pc-applications.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "The settings path headset.eye_tracking.content.share_with_pc_applications is allowed on purpose (5.5)."
+    },
+    {
+      "id": "preset-allowed-eye-tracking-switch",
+      "kind": "preset",
+      "file": "preset/allowed-eye-tracking-switch.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "The settings path headset.eye_tracking is allowed on purpose (5.5), so the preset is accepted."
+    },
+    {
+      "id": "preset-allowed-face-tracking",
+      "kind": "preset",
+      "file": "preset/allowed-face-tracking.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "headset.face_tracking is the current switch: the retired rule is below_only and the boolean value carries no keys, so nothing is walked (5.2, 5.4)."
+    },
+    {
+      "id": "preset-allowed-headset-layers-fovea-feather-width",
+      "kind": "preset",
+      "file": "preset/allowed-headset-layers-fovea-feather-width.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "video.headset_layers.fovea_feather_width is allowed (5.5a), no Debug-view gate."
+    },
+    {
+      "id": "preset-allowed-headset-layers-fovea-layer-scale",
+      "kind": "preset",
+      "file": "preset/allowed-headset-layers-fovea-layer-scale.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "video.headset_layers.fovea_layer_scale is allowed (5.5a), no Debug-view gate."
+    },
+    {
+      "id": "preset-allowed-headset-layers-layout",
+      "kind": "preset",
+      "file": "preset/allowed-headset-layers-layout.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "video.headset_layers.layout is allowed (5.5a); values are not range-checked by the template."
+    },
+    {
+      "id": "preset-allowed-headset-layers-quad-distance",
+      "kind": "preset",
+      "file": "preset/allowed-headset-layers-quad-distance.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "video.headset_layers.quad_distance_m is allowed (5.5a); its range 1 to 100 is an app-level check."
+    },
+    {
+      "id": "preset-allowed-headset-layers-top-layer",
+      "kind": "preset",
+      "file": "preset/allowed-headset-layers-top-layer.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "video.headset_layers.top_layer (switch with content.kind) is allowed (5.5a)."
+    },
+    {
+      "id": "preset-codec-transport-conflict",
+      "kind": "preset",
+      "file": "preset/codec-transport-conflict.json",
+      "expect": "reject",
+      "code": "preset.codec_transport_conflict",
+      "rule": "transport is PyroWave but codec is H264."
+    },
+    {
+      "id": "preset-denied-audio-device-source",
+      "kind": "preset",
+      "file": "preset/denied-audio-device-source.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path audio.device_source is denied (5.3): selects system audio devices; choose them on this PC."
+    },
+    {
+      "id": "preset-denied-connection-allow-remote-dashboard",
+      "kind": "preset",
+      "file": "preset/denied-connection-allow-remote-dashboard.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path connection.allow_remote_dashboard is denied (5.3): remote access policy; not set by presets."
+    },
+    {
+      "id": "preset-denied-connection-allow-untrusted-http",
+      "kind": "preset",
+      "file": "preset/denied-connection-allow-untrusted-http.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path connection.allow_untrusted_http is denied (5.3): remote access policy; not set by presets."
+    },
+    {
+      "id": "preset-denied-connection-client-discovery",
+      "kind": "preset",
+      "file": "preset/denied-connection-client-discovery.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path connection.client_discovery is denied (5.3): pairing and trust; not set by presets."
+    },
+    {
+      "id": "preset-denied-connection-enable-on-connect-script",
+      "kind": "preset",
+      "file": "preset/denied-connection-enable-on-connect-script.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path connection.enable_on_connect_script is denied (5.3): runs local scripts; not set by presets."
+    },
+    {
+      "id": "preset-denied-connection-enable-on-disconnect-script",
+      "kind": "preset",
+      "file": "preset/denied-connection-enable-on-disconnect-script.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path connection.enable_on_disconnect_script is denied (5.3): runs local scripts; not set by presets."
+    },
+    {
+      "id": "preset-denied-connection-osc-local-port",
+      "kind": "preset",
+      "file": "preset/denied-connection-osc-local-port.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path connection.osc_local_port is denied (5.3): network endpoint; presets never set endpoints."
+    },
+    {
+      "id": "preset-denied-connection-statistics-history-size",
+      "kind": "preset",
+      "file": "preset/denied-connection-statistics-history-size.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path connection.statistics_history_size is denied (5.3): local housekeeping, logging or capture; not a streaming setting."
+    },
+    {
+      "id": "preset-denied-connection-stream-port",
+      "kind": "preset",
+      "file": "preset/denied-connection-stream-port.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path connection.stream_port is denied (5.3): network endpoint; presets never set endpoints."
+    },
+    {
+      "id": "preset-denied-connection-streaming-host",
+      "kind": "preset",
+      "file": "preset/denied-connection-streaming-host.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path connection.streaming_host is denied (5.3): a preset must not switch the PC runtime; the author's host is recorded as tested_streaming_host."
+    },
+    {
+      "id": "preset-denied-connection-web-server-port",
+      "kind": "preset",
+      "file": "preset/denied-connection-web-server-port.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path connection.web_server_port is denied (5.3): network endpoint; presets never set endpoints."
+    },
+    {
+      "id": "preset-denied-connection-wired-client-autolaunch",
+      "kind": "preset",
+      "file": "preset/denied-connection-wired-client-autolaunch.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path connection.wired_client_autolaunch is denied (5.3): launches a local app; not set by presets."
+    },
+    {
+      "id": "preset-denied-connection-wired-client-type",
+      "kind": "preset",
+      "file": "preset/denied-connection-wired-client-type.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path connection.wired_client_type is denied (5.3): names a local app; not set by presets."
+    },
+    {
+      "id": "preset-denied-extra-capture",
+      "kind": "preset",
+      "file": "preset/denied-extra-capture.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path extra.capture is denied (5.3): local housekeeping, logging or capture; not a streaming setting."
+    },
+    {
+      "id": "preset-denied-extra-logging",
+      "kind": "preset",
+      "file": "preset/denied-extra-logging.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path extra.logging is denied (5.3): local housekeeping, logging or capture; not a streaming setting."
+    },
+    {
+      "id": "preset-denied-extra-new-version-popup",
+      "kind": "preset",
+      "file": "preset/denied-extra-new-version-popup.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path extra.new_version_popup is denied (5.3): local housekeeping, logging or capture; not a streaming setting."
+    },
+    {
+      "id": "preset-denied-extra-open-setup-wizard",
+      "kind": "preset",
+      "file": "preset/denied-extra-open-setup-wizard.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path extra.open_setup_wizard is denied (5.3): local housekeeping, logging or capture; not a streaming setting."
+    },
+    {
+      "id": "preset-denied-extra-steamvr-launcher",
+      "kind": "preset",
+      "file": "preset/denied-extra-steamvr-launcher.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path extra.steamvr_launcher is denied (5.3): local housekeeping, logging or capture; not a streaming setting."
+    },
+    {
+      "id": "preset-denied-headset-body-tracking-content-sink-VrchatBodyOsc-port",
+      "kind": "preset",
+      "file": "preset/denied-headset-body-tracking-content-sink-VrchatBodyOsc-port.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path headset.body_tracking.content.sink.VrchatBodyOsc.port is denied (5.3): network endpoint; presets never set endpoints."
+    },
+    {
+      "id": "preset-denied-headset-controllers-content-button-mappings",
+      "kind": "preset",
+      "file": "preset/denied-headset-controllers-content-button-mappings.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path headset.controllers.content.button_mappings is denied (5.3): custom button remap tables are not part of presets."
+    },
+    {
+      "id": "preset-denied-headset-controllers-content-emulation-mode",
+      "kind": "preset",
+      "file": "preset/denied-headset-controllers-content-emulation-mode.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path headset.controllers.content.emulation_mode is denied (5.3): controller identity (serial number); not set by presets."
+    },
+    {
+      "id": "preset-denied-headset-controllers-content-extra-openvr-props",
+      "kind": "preset",
+      "file": "preset/denied-headset-controllers-content-extra-openvr-props.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path headset.controllers.content.extra_openvr_props is denied (5.3): free-form OpenVR properties; not set by presets."
+    },
+    {
+      "id": "preset-denied-headset-emulation-mode",
+      "kind": "preset",
+      "file": "preset/denied-headset-emulation-mode.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path headset.emulation_mode is denied (5.3): headset identity (serial number); not set by presets."
+    },
+    {
+      "id": "preset-denied-headset-extra-openvr-props",
+      "kind": "preset",
+      "file": "preset/denied-headset-extra-openvr-props.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path headset.extra_openvr_props is denied (5.3): free-form OpenVR properties; not set by presets."
+    },
+    {
+      "id": "preset-denied-headset-profile",
+      "kind": "preset",
+      "file": "preset/denied-headset-profile.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path headset.profile is denied (5.3): changes the headset identity; pick the headset profile in the headset settings."
+    },
+    {
+      "id": "preset-denied-headset-vmc-content-host",
+      "kind": "preset",
+      "file": "preset/denied-headset-vmc-content-host.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path headset.vmc.content.host is denied (5.3): host name or address; not set by presets."
+    },
+    {
+      "id": "preset-denied-headset-vmc-content-port",
+      "kind": "preset",
+      "file": "preset/denied-headset-vmc-content-port.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path headset.vmc.content.port is denied (5.3): network endpoint; presets never set endpoints."
+    },
+    {
+      "id": "preset-denied-last-segment-gui-collapsed",
+      "kind": "preset",
+      "file": "preset/denied-last-segment-gui-collapsed.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.gui_collapsed is denied (5.3): dashboard layout state, not a setting."
+    },
+    {
+      "id": "preset-denied-segment-client-hostnames",
+      "kind": "preset",
+      "file": "preset/denied-segment-client-hostnames.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.client_hostnames is denied (5.3): host identifiers are never part of a preset."
+    },
+    {
+      "id": "preset-denied-segment-hostname",
+      "kind": "preset",
+      "file": "preset/denied-segment-hostname.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.hostname is denied (5.3): host identifiers are never part of a preset."
+    },
+    {
+      "id": "preset-denied-segment-hostnames",
+      "kind": "preset",
+      "file": "preset/denied-segment-hostnames.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path audio.game_audio.hostnames is denied (5.3): host identifiers are never part of a preset."
+    },
+    {
+      "id": "preset-denied-segment-ip-address",
+      "kind": "preset",
+      "file": "preset/denied-segment-ip-address.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.ip_address.value is denied (5.3): network identifiers are never part of a preset."
+    },
+    {
+      "id": "preset-denied-segment-mac-address",
+      "kind": "preset",
+      "file": "preset/denied-segment-mac-address.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path audio.game_audio.mac_address is denied (5.3): network identifiers are never part of a preset."
+    },
+    {
+      "id": "preset-denied-segment-paired-devices",
+      "kind": "preset",
+      "file": "preset/denied-segment-paired-devices.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.paired_devices.value is denied (5.3): pairing data is never part of a preset."
+    },
+    {
+      "id": "preset-denied-segment-pairing",
+      "kind": "preset",
+      "file": "preset/denied-segment-pairing.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.pairing is denied (5.3): pairing data is never part of a preset."
+    },
+    {
+      "id": "preset-denied-segment-password",
+      "kind": "preset",
+      "file": "preset/denied-segment-password.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.password is denied (5.3): credentials are never part of a preset."
+    },
+    {
+      "id": "preset-denied-segment-secret",
+      "kind": "preset",
+      "file": "preset/denied-segment-secret.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.secret.value is denied (5.3): credentials are never part of a preset."
+    },
+    {
+      "id": "preset-denied-segment-serial-number",
+      "kind": "preset",
+      "file": "preset/denied-segment-serial-number.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.serial_number.value is denied (5.3): device identifiers are never part of a preset."
+    },
+    {
+      "id": "preset-denied-segment-ssid",
+      "kind": "preset",
+      "file": "preset/denied-segment-ssid.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.ssid is denied (5.3): network identifiers are never part of a preset."
+    },
+    {
+      "id": "preset-denied-segment-token",
+      "kind": "preset",
+      "file": "preset/denied-segment-token.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path audio.game_audio.token is denied (5.3): credentials are never part of a preset."
+    },
+    {
+      "id": "preset-denied-segment-trusted-clients",
+      "kind": "preset",
+      "file": "preset/denied-segment-trusted-clients.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path audio.game_audio.trusted_clients is denied (5.3): pairing data is never part of a preset."
+    },
+    {
+      "id": "preset-denied-stream-pools",
+      "kind": "preset",
+      "file": "preset/denied-stream-pools.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path stream_pools is denied (5.3): profile-file data, not a session setting."
+    },
+    {
+      "id": "preset-denied-video-adapter-index",
+      "kind": "preset",
+      "file": "preset/denied-video-adapter-index.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.adapter_index is denied (5.3): selects a local GPU adapter; choose it on this PC."
+    },
+    {
+      "id": "preset-denied-video-foveated-encoding-content-debug-telemetry",
+      "kind": "preset",
+      "file": "preset/denied-video-foveated-encoding-content-debug-telemetry.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.foveated_encoding.content.debug_telemetry is denied (5.3): diagnostics; never part of a preset."
+    },
+    {
+      "id": "preset-denied-video-headset-layers-fovea-diagnostic",
+      "kind": "preset",
+      "file": "preset/denied-video-headset-layers-fovea-diagnostic.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.headset_layers.fovea_diagnostic is denied (5.3): diagnostic overlay; never part of a preset."
+    },
+    {
+      "id": "preset-denied-video-mediacodec-extra-options",
+      "kind": "preset",
+      "file": "preset/denied-video-mediacodec-extra-options.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "The settings path video.mediacodec_extra_options is denied (5.3): free-form decoder options; not part of presets."
+    },
+    {
+      "id": "preset-duplicate-id",
+      "kind": "repo",
+      "file": "repo/preset-duplicate-id",
+      "expect": "reject",
+      "code": "preset.duplicate_id",
+      "rule": "Two preset files in different headset directories share the id fixture-dup."
+    },
+    {
+      "id": "preset-full-ok",
+      "kind": "preset",
+      "file": "preset/full-ok.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "A preset with every optional field, hardware, a PyroWave null codec, a float value, -0.0 and the distinct segments \"0\" and 0 is accepted."
+    },
+    {
+      "id": "preset-headset-dir-mismatch",
+      "kind": "repo",
+      "file": "repo/preset-headset-dir-mismatch",
+      "expect": "reject",
+      "code": "preset.headset_dir_mismatch",
+      "rule": "The directory galaxy_xr differs from the preset headset_id pico_4."
+    },
+    {
+      "id": "preset-id-filename-mismatch",
+      "kind": "repo",
+      "file": "repo/preset-id-filename-mismatch",
+      "expect": "reject",
+      "code": "preset.id_filename_mismatch",
+      "rule": "The file stem fixture-wrong-name differs from the preset id fixture-minimal."
+    },
+    {
+      "id": "preset-minimal-ok",
+      "kind": "preset",
+      "file": "preset/minimal-ok.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "A preset with only the required fields is accepted."
+    },
+    {
+      "id": "preset-ok-astc",
+      "kind": "preset",
+      "file": "preset/ok-astc.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "An Astc preset with the transport entry and no codec entry is accepted."
+    },
+    {
+      "id": "preset-ok-pyrowave",
+      "kind": "preset",
+      "file": "preset/ok-pyrowave.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "A PyroWave preset with the transport entry and no codec entry is accepted."
+    },
+    {
+      "id": "preset-retired-audio-game-audio-content-device",
+      "kind": "preset",
+      "file": "preset/retired-audio-game-audio-content-device.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path audio.game_audio.content.device is retired (5.4): setting was replaced by audio.device_source."
+    },
+    {
+      "id": "preset-retired-audio-microphone-content-devices",
+      "kind": "preset",
+      "file": "preset/retired-audio-microphone-content-devices.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path audio.microphone.content.devices is retired (5.4): setting was replaced by audio.device_source."
+    },
+    {
+      "id": "preset-retired-headset-eye-tracking-content-eye-tracking-osc-override",
+      "kind": "preset",
+      "file": "preset/retired-headset-eye-tracking-content-eye-tracking-osc-override.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path headset.eye_tracking.content.eye_tracking_osc_override is retired (5.4): setting was replaced by headset.eye_tracking.content.forward_to_vrchat."
+    },
+    {
+      "id": "preset-retired-headset-eye-tracking-content-sink",
+      "kind": "preset",
+      "file": "preset/retired-headset-eye-tracking-content-sink.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path headset.eye_tracking.content.sink is retired (5.4): setting was replaced by headset.eye_tracking.content.eye_tracked_foveated_encoding."
+    },
+    {
+      "id": "preset-retired-headset-eye-tracking-content-sources",
+      "kind": "preset",
+      "file": "preset/retired-headset-eye-tracking-content-sources.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path headset.eye_tracking.content.sources is retired (5.4): setting was replaced by headset.eye_tracking and the headset.face_tracking switch."
+    },
+    {
+      "id": "preset-retired-headset-face-tracking",
+      "kind": "preset",
+      "file": "preset/retired-headset-face-tracking.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path headset.face_tracking.content is retired (5.4): setting was replaced by headset.eye_tracking and the headset.face_tracking switch."
+    },
+    {
+      "id": "preset-retired-segment-eye-tracking-osc-override",
+      "kind": "preset",
+      "file": "preset/retired-segment-eye-tracking-osc-override.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.eye_tracking_osc_override is retired (5.4): setting was replaced by headset.eye_tracking.content.forward_to_vrchat."
+    },
+    {
+      "id": "preset-retired-sink",
+      "kind": "preset",
+      "file": "preset/retired-sink.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path sink is retired (5.4): setting was replaced by headset.eye_tracking."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-content-fovea-diagnostic",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-content-fovea-diagnostic.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.content.fovea_diagnostic is retired (5.4): setting was replaced by video.headset_layers.fovea_diagnostic."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-content-nonprojection-quads",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-content-nonprojection-quads.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.content.nonprojection_quads is retired (5.4): setting was replaced by video.headset_layers.layout."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-content-nonprojection-quads-content-fovea-diagnostic",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-content-nonprojection-quads-content-fovea-diagnostic.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.content.nonprojection_quads.content.fovea_diagnostic is retired (5.4): setting was replaced by video.headset_layers.fovea_diagnostic."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-content-nonprojection-quads-content-fovea-feather-width",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-content-nonprojection-quads-content-fovea-feather-width.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.content.nonprojection_quads.content.fovea_feather_width is retired (5.4): setting was replaced by video.headset_layers.fovea_feather_width."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-content-nonprojection-quads-content-fovea-layer-scale",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-content-nonprojection-quads-content-fovea-layer-scale.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.content.nonprojection_quads.content.fovea_layer_scale is retired (5.4): setting was replaced by video.headset_layers.fovea_layer_scale."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-content-pyrowave-chroma-weight",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-content-pyrowave-chroma-weight.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.content.pyrowave_chroma_weight is retired (5.4): setting was replaced by video.foveated_encoding.content.periphery_colour_detail."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-content-pyrowave-fovea-weight",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-content-pyrowave-fovea-weight.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.content.pyrowave_fovea_weight is retired (5.4): setting was replaced by video.foveated_encoding.content.fovea_quality."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-fovea-diagnostic",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-fovea-diagnostic.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.fovea_diagnostic is retired (5.4): setting was replaced by video.headset_layers.fovea_diagnostic."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-nonprojection-quads",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-nonprojection-quads.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.nonprojection_quads is retired (5.4): setting was replaced by video.headset_layers.layout."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-nonprojection-quads-content-fovea-diagnostic",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-nonprojection-quads-content-fovea-diagnostic.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.nonprojection_quads.content.fovea_diagnostic is retired (5.4): setting was replaced by video.headset_layers.fovea_diagnostic."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-nonprojection-quads-content-fovea-feather-width",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-nonprojection-quads-content-fovea-feather-width.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.nonprojection_quads.content.fovea_feather_width is retired (5.4): setting was replaced by video.headset_layers.fovea_feather_width."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-nonprojection-quads-content-fovea-layer-scale",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-nonprojection-quads-content-fovea-layer-scale.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.nonprojection_quads.content.fovea_layer_scale is retired (5.4): setting was replaced by video.headset_layers.fovea_layer_scale."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-pyrowave-chroma-weight",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-pyrowave-chroma-weight.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.pyrowave_chroma_weight is retired (5.4): setting was replaced by video.foveated_encoding.content.periphery_colour_detail."
+    },
+    {
+      "id": "preset-retired-video-foveated-encoding-pyrowave-fovea-weight",
+      "kind": "preset",
+      "file": "preset/retired-video-foveated-encoding-pyrowave-fovea-weight.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.foveated_encoding.pyrowave_fovea_weight is retired (5.4): setting was replaced by video.foveated_encoding.content.fovea_quality."
+    },
+    {
+      "id": "preset-retired-video-pyrowave-max-bitrate-mbps",
+      "kind": "preset",
+      "file": "preset/retired-video-pyrowave-max-bitrate-mbps.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.pyrowave_max_bitrate_mbps is retired (5.4): setting was replaced by video.bitrate."
+    },
+    {
+      "id": "preset-settings-metadata-conflict-codec",
+      "kind": "preset",
+      "file": "preset/settings-metadata-conflict-codec.json",
+      "expect": "reject",
+      "code": "preset.settings_metadata_conflict",
+      "rule": "The codec entry says AV1 while the codec metadata is H264."
+    },
+    {
+      "id": "preset-settings-metadata-conflict-codec-with-pyrowave",
+      "kind": "preset",
+      "file": "preset/settings-metadata-conflict-codec-with-pyrowave.json",
+      "expect": "reject",
+      "code": "preset.settings_metadata_conflict",
+      "rule": "transport is PyroWave with a null codec, yet a video.preferred_codec.variant entry exists."
+    },
+    {
+      "id": "preset-settings-metadata-conflict-transport",
+      "kind": "preset",
+      "file": "preset/settings-metadata-conflict-transport.json",
+      "expect": "reject",
+      "code": "preset.settings_metadata_conflict",
+      "rule": "The transport entry says Astc while the transport metadata is Video."
+    },
+    {
+      "id": "preset-settings-metadata-missing-codec",
+      "kind": "preset",
+      "file": "preset/settings-metadata-missing-codec.json",
+      "expect": "reject",
+      "code": "preset.settings_metadata_missing",
+      "rule": "transport is Video but no settings entry has the path video.preferred_codec.variant."
+    },
+    {
+      "id": "preset-settings-metadata-missing-transport",
+      "kind": "preset",
+      "file": "preset/settings-metadata-missing-transport.json",
+      "expect": "reject",
+      "code": "preset.settings_metadata_missing",
+      "rule": "No settings entry has the path video.transport.variant."
+    },
+    {
+      "id": "preset-too-many-settings",
+      "kind": "preset",
+      "file": "preset/too-many-settings.json",
+      "expect": "reject",
+      "code": "preset.too_many_settings",
+      "rule": "The preset holds 513 settings, above the limit of 512."
+    },
+    {
+      "id": "preset-version-bounds-conflict",
+      "kind": "preset",
+      "file": "preset/version-bounds-conflict.json",
+      "expect": "reject",
+      "code": "preset.version_bounds_conflict",
+      "rule": "app_version_min equals app_version_max_exclusive."
+    },
+    {
+      "id": "repo-ok-example",
+      "kind": "repo",
+      "file": "repo/ok-example",
+      "expect": "ok",
+      "code": null,
+      "rule": "A source with one valid preset and no other files is accepted; the tree doubles as the format example of the README."
+    },
+    {
+      "id": "repo-ok-gitkeep",
+      "kind": "repo",
+      "file": "repo/ok-gitkeep",
+      "expect": "ok",
+      "code": null,
+      "rule": "A .gitkeep inside a headset directory is an allowed non-preset file (section 1)."
+    },
+    {
+      "id": "repo-source-missing",
+      "kind": "repo",
+      "file": "repo/source-missing",
+      "expect": "reject",
+      "code": "repo.source_missing",
+      "rule": "source.json is absent."
+    },
+    {
+      "id": "repo-too-many-presets",
+      "kind": "repo",
+      "file": "repo/too-many-presets",
+      "expect": "reject",
+      "code": "repo.too_many_presets",
+      "rule": "The source holds 2001 preset files, above the limit of 2000."
+    },
+    {
+      "id": "repo-unexpected-file",
+      "kind": "repo",
+      "file": "repo/unexpected-file",
+      "expect": "reject",
+      "code": "repo.unexpected_file",
+      "rule": "A non-.json file sits in a headset directory."
+    },
+    {
+      "id": "revision-decreased",
+      "kind": "repo",
+      "file": "repo/revision-decreased/head",
+      "base": "repo/revision-decreased/base",
+      "expect": "reject",
+      "code": "revision.decreased",
+      "rule": "Revision 2 is below the base revision 3."
+    },
+    {
+      "id": "revision-new-not-one",
+      "kind": "repo",
+      "file": "repo/revision-new-not-one/head",
+      "base": "repo/revision-new-not-one/base",
+      "expect": "reject",
+      "code": "revision.new_not_one",
+      "rule": "fixture-example is absent in the base and its revision is 2, not 1."
+    },
+    {
+      "id": "revision-no-content-change",
+      "kind": "repo",
+      "file": "repo/revision-no-content-change/head",
+      "base": "repo/revision-no-content-change/base",
+      "expect": "reject",
+      "code": "revision.no_content_change",
+      "rule": "Revision is base plus one but the content is unchanged apart from the revision."
+    },
+    {
+      "id": "revision-ok-bumped",
+      "kind": "repo",
+      "file": "repo/revision-ok-bumped/head",
+      "base": "repo/revision-ok-bumped/base",
+      "expect": "ok",
+      "code": null,
+      "rule": "Revision one above the base with changed content is accepted."
+    },
+    {
+      "id": "revision-same-revision-changed",
+      "kind": "repo",
+      "file": "repo/revision-same-revision-changed/head",
+      "base": "repo/revision-same-revision-changed/base",
+      "expect": "reject",
+      "code": "revision.same_revision_changed",
+      "rule": "The id keeps revision 1 but the content hash differs from the base."
+    },
+    {
+      "id": "revision-skipped",
+      "kind": "repo",
+      "file": "repo/revision-skipped/head",
+      "base": "repo/revision-skipped/base",
+      "expect": "reject",
+      "code": "revision.skipped",
+      "rule": "Revision 3 is above base revision 1 plus one."
+    },
+    {
+      "id": "scores-catalog-hash-mismatch",
+      "kind": "scores",
+      "file": "scores/catalog-hash-mismatch.json",
+      "catalog": "bundle/ok-catalog.json",
+      "expect": "reject",
+      "code": "scores.catalog_hash_mismatch",
+      "rule": "catalog_sha256 is not the SHA-256 of the given catalog bytes."
+    },
+    {
+      "id": "scores-entry-mismatch",
+      "kind": "scores",
+      "file": "scores/entry-mismatch.json",
+      "catalog": "bundle/ok-catalog.json",
+      "expect": "reject",
+      "code": "scores.entry_mismatch",
+      "rule": "The entry revision 2 does not match the catalog revision 1."
+    },
+    {
+      "id": "scores-histogram-inconsistent",
+      "kind": "scores",
+      "file": "scores/histogram-inconsistent.json",
+      "expect": "reject",
+      "code": "scores.histogram_inconsistent",
+      "rule": "n is 5 while the histogram totals 4."
+    },
+    {
+      "id": "scores-not-sorted",
+      "kind": "scores",
+      "file": "scores/not-sorted.json",
+      "expect": "reject",
+      "code": "scores.not_sorted",
+      "rule": "Entries are ordered fixture-b then fixture-a, not by id."
+    },
+    {
+      "id": "scores-ok",
+      "kind": "scores",
+      "file": "scores/ok.json",
+      "catalog": "bundle/ok-catalog.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "Entries that match the catalog, including its hash, are accepted."
+    },
+    {
+      "id": "scores-unsupported-format-version",
+      "kind": "scores",
+      "file": "scores/unsupported-format-version.json",
+      "expect": "reject",
+      "code": "scores.unsupported_format_version",
+      "rule": "format_version is 2; only 1 is supported."
+    },
+    {
+      "id": "settings-duplicate-path",
+      "kind": "preset",
+      "file": "preset/settings-duplicate-path.json",
+      "expect": "reject",
+      "code": "settings.duplicate_path",
+      "rule": "Two settings entries have the identical path video.bitrate_mbps."
+    },
+    {
+      "id": "settings-overlapping-path",
+      "kind": "preset",
+      "file": "preset/settings-overlapping-path.json",
+      "expect": "reject",
+      "code": "settings.overlapping_path",
+      "rule": "One entry's path is a proper prefix of the other's."
+    },
+    {
+      "id": "settings-path-covers-denied",
+      "kind": "preset",
+      "file": "preset/settings-path-covers-denied.json",
+      "expect": "reject",
+      "code": "settings.path_covers_denied",
+      "rule": "The path audio is a proper ancestor of the denied path audio.device_source, so its value could carry that setting."
+    },
+    {
+      "id": "settings-path-empty",
+      "kind": "preset",
+      "file": "preset/settings-path-empty.json",
+      "expect": "reject",
+      "code": "settings.path_empty",
+      "rule": "A settings entry has an empty path array."
+    },
+    {
+      "id": "settings-path-segment-invalid-bool",
+      "kind": "preset",
+      "file": "preset/settings-path-segment-invalid-bool.json",
+      "expect": "reject",
+      "code": "settings.path_segment_invalid",
+      "rule": "A settings path segment is a boolean."
+    },
+    {
+      "id": "settings-path-segment-invalid-control-character",
+      "kind": "preset",
+      "file": "preset/settings-path-segment-invalid-control-character.json",
+      "expect": "reject",
+      "code": "settings.path_segment_invalid",
+      "rule": "A settings path segment is a string with the control character U+0007."
+    },
+    {
+      "id": "settings-path-segment-invalid-empty-string",
+      "kind": "preset",
+      "file": "preset/settings-path-segment-invalid-empty-string.json",
+      "expect": "reject",
+      "code": "settings.path_segment_invalid",
+      "rule": "A settings path segment is an empty string."
+    },
+    {
+      "id": "settings-path-segment-invalid-float",
+      "kind": "preset",
+      "file": "preset/settings-path-segment-invalid-float.json",
+      "expect": "reject",
+      "code": "settings.path_segment_invalid",
+      "rule": "A settings path segment is a float."
+    },
+    {
+      "id": "settings-path-segment-invalid-index-too-large",
+      "kind": "preset",
+      "file": "preset/settings-path-segment-invalid-index-too-large.json",
+      "expect": "reject",
+      "code": "settings.path_segment_invalid",
+      "rule": "A settings path segment is an index above 2^31-1."
+    },
+    {
+      "id": "settings-path-segment-invalid-long-string",
+      "kind": "preset",
+      "file": "preset/settings-path-segment-invalid-long-string.json",
+      "expect": "reject",
+      "code": "settings.path_segment_invalid",
+      "rule": "A settings path segment is a string of 129 bytes."
+    },
+    {
+      "id": "settings-path-segment-invalid-negative",
+      "kind": "preset",
+      "file": "preset/settings-path-segment-invalid-negative.json",
+      "expect": "reject",
+      "code": "settings.path_segment_invalid",
+      "rule": "A settings path segment is a negative integer."
+    },
+    {
+      "id": "settings-path-too-deep",
+      "kind": "preset",
+      "file": "preset/settings-path-too-deep.json",
+      "expect": "reject",
+      "code": "settings.path_too_deep",
+      "rule": "A settings path has 17 segments, above the limit of 16."
+    },
+    {
+      "id": "settings-value-array-index-not-a-segment",
+      "kind": "preset",
+      "file": "preset/settings-value-array-index-not-a-segment.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "An array index never equals a rule segment, so the value's keys extend the path past the index and the retired prefix headset.eye_tracking.content.sink is not reached (4.1)."
+    },
+    {
+      "id": "settings-value-denied-segment",
+      "kind": "preset",
+      "file": "preset/settings-value-denied-segment.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "An object key inside the value makes the walked path video.region.password, which is denied."
+    },
+    {
+      "id": "settings-value-denied-segment-in-array-item",
+      "kind": "preset",
+      "file": "preset/settings-value-denied-segment-in-array-item.json",
+      "expect": "reject",
+      "code": "settings.path_denied",
+      "rule": "A key inside an array item extends the path to a segment named password, which a segment rule denies."
+    },
+    {
+      "id": "settings-value-retired-below-face-tracking",
+      "kind": "preset",
+      "file": "preset/settings-value-retired-below-face-tracking.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The value's key content puts the walked path strictly below headset.face_tracking, which is retired."
+    },
+    {
+      "id": "settings-value-retired-segment",
+      "kind": "preset",
+      "file": "preset/settings-value-retired-segment.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "An object key inside the value makes the walked path video.region.eye_tracking_osc_override, which is retired."
+    },
+    {
+      "id": "settings-value-retired-through-object-keys",
+      "kind": "preset",
+      "file": "preset/settings-value-retired-through-object-keys.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The value's object keys extend the path to headset.eye_tracking.content.sink, which is retired."
+    },
+    {
+      "id": "source-ok",
+      "kind": "source",
+      "file": "source/ok.json",
+      "expect": "ok",
+      "code": null,
+      "rule": "The example source.json is accepted."
+    },
+    {
+      "id": "source-unsupported-format-version",
+      "kind": "source",
+      "file": "source/unsupported-format-version.json",
+      "expect": "reject",
+      "code": "source.unsupported_format_version",
+      "rule": "format_version is 2; only 1 is supported."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+CC0 1.0 Universal (Public Domain Dedication)
+
+Applies to the preset data under presets/ and the test data under tests/golden/.
+
+The person who associated a work with this deed has dedicated the work to the public domain by
+waiving all of his or her rights to the work worldwide under copyright law, including all related
+and neighboring rights, to the extent allowed by law. You can copy, modify, distribute and perform
+the work, even for commercial purposes, all without asking permission.
+
+Full legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Authors who contribute a preset to a source release it under this dedication. If a source owner
+wants another licence for the presets, change the `license` field in source.json and replace this
+file; the preset files then follow that licence.

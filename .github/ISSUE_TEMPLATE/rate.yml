@@ -1,0 +1,73 @@
+# Rating form for a preset source repository (SPEC.md 9.1).
+#
+# tools/aggregate_ratings.py reads the rendered body line by line: the headings
+# "Preset id", "Revision", "Stars (1-5)" and "Comment", in this order, starting
+# on the first line. Keep these four fields first and in this order; anything
+# after Comment (the notice and the checkbox) is not parsed.
+
+name: Rate a preset
+description: Vote for the current revision of one preset in this source.
+title: "Rating: "
+labels: ["rating"]
+body:
+  - type: input
+    id: preset_id
+    attributes:
+      label: Preset id
+      description: "Lowercase letters, digits and single hyphens, 1-64 characters: [a-z0-9]+(?:-[a-z0-9]+)*."
+      placeholder: example-preset
+    validations:
+      required: true
+
+  - type: input
+    id: revision
+    attributes:
+      label: Revision
+      description: The current revision number shown in OmniXR; a vote for any other revision is not counted.
+      placeholder: "3"
+    validations:
+      required: true
+
+  # No default is set, so the browser shows the first option until the user picks one.
+  - type: dropdown
+    id: stars
+    attributes:
+      label: Stars (1-5)
+      description: 1 is poor, 5 is excellent.
+      options:
+        - "1"
+        - "2"
+        - "3"
+        - "4"
+        - "5"
+    validations:
+      required: true
+
+  - type: textarea
+    id: comment
+    attributes:
+      label: Comment
+      description: Optional. Plain text; nothing written here is executed or interpreted.
+      placeholder: Short note about this preset at this revision.
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        **How votes are counted**
+
+        - Ratings come from this form only.
+        - One vote per person per preset revision.
+        - To change your vote, edit this issue.
+        - To withdraw, close this issue, and any older vote issues you opened for this preset.
+        - GitHub accounts are not unique people.
+        - Repository stars and reactions are never used.
+
+  - type: checkboxes
+    id: public_notice
+    attributes:
+      label: Public notice
+      options:
+        - label: I understand this issue and my GitHub username are public
+          required: true

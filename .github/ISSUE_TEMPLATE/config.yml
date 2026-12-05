@@ -1,0 +1,3 @@
+# Free-text issues are disabled so every report and rating arrives as a form:
+# tools/aggregate_ratings.py only counts issue bodies that follow the rating form.
+blank_issues_enabled: false

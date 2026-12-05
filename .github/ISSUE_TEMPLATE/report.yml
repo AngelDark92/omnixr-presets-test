@@ -1,0 +1,57 @@
+name: Report a preset
+description: Report a preset that is broken, unsafe, misfiled or infringing.
+title: "Report: "
+labels: ["report"]
+body:
+  - type: input
+    id: preset_id
+    attributes:
+      label: Preset id
+      description: "Lowercase letters, digits and single hyphens, 1-64 characters: [a-z0-9]+(?:-[a-z0-9]+)*."
+      placeholder: example-preset
+    validations:
+      required: true
+
+  - type: input
+    id: revision
+    attributes:
+      label: Revision
+      description: The revision you tested, as shown in OmniXR.
+      placeholder: "3"
+    validations:
+      required: true
+
+  # No default is set, so the browser shows the first option until the user picks one.
+  - type: dropdown
+    id: reason
+    attributes:
+      label: Reason
+      options:
+        - Settings do not work as described
+        - Unsafe or harmful settings
+        - Wrong headset, transport or codec
+        - Duplicate or spam
+        - Licence or ownership
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What you expected, what happened, and how to reproduce it.
+      placeholder: |
+        Expected:
+        Actual:
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        **What happens next**
+
+        Maintainers review reports and can deprecate or remove a preset in a later release. A cache update never rewrites settings a user already saved.
+
+        Do not post personal data, hostnames, serials, IP or MAC addresses, or SSIDs.

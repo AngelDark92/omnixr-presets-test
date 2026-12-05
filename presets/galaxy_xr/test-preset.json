@@ -1,0 +1,21 @@
+{
+  "id": "test-preset",
+  "revision": 1,
+  "headset_id": "galaxy_xr",
+  "title": "Test preset - not a recommendation",
+  "description": "A test preset to try the OmniXR preset browser and the rating flow. It is not tuned and was not measured; do not use it for anything but testing.",
+  "authors": ["AngelDark92"],
+  "tested_app_version": "1.0.0-dev.3",
+  "tested_streaming_host": "SteamVr",
+  "transport": "Video",
+  "codec": "Hevc",
+  "changelog": "First revision: test preset.",
+  "settings": [
+    {"path": ["video", "transport", "variant"], "value": "Video"},
+    {"path": ["video", "preferred_codec", "variant"], "value": "Hevc"},
+    {"path": ["video", "fov_crop", "horizontal_retained_percent"], "value": 100.0},
+    {"path": ["video", "fov_crop", "vertical_retained_percent"], "value": 100.0},
+    {"path": ["video", "preferred_fps"], "value": 90.0},
+    {"path": ["video", "max_buffering_frames"], "value": 2.0}
+  ]
+}

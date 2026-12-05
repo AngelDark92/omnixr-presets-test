@@ -1,0 +1,64 @@
+# Edit request form for a preset source repository.
+#
+# An issue here is a proposal, not a change: a maintainer turns it into a pull
+# request and the repository validation rules (SPEC.md 6) apply to that pull request.
+
+name: Request a preset edit
+description: Ask the preset author for a change to a preset in this source.
+title: "Edit request: "
+labels: ["edit-request"]
+body:
+  - type: input
+    id: preset_id
+    attributes:
+      label: Preset id
+      description: "Lowercase letters, digits and single hyphens, 1-64 characters: [a-z0-9]+(?:-[a-z0-9]+)*."
+      placeholder: example-preset
+    validations:
+      required: true
+
+  - type: input
+    id: base_revision
+    attributes:
+      label: Base revision
+      description: The revision the proposal is based on.
+      placeholder: "3"
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What to change and why. Every content change increments the revision by one and needs a changelog entry.
+      placeholder: |
+        What changes:
+        Why:
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of change
+      options:
+        - Change settings
+        - Change description or metadata
+        - Add compatibility note
+        - Other
+
+  - type: textarea
+    id: links
+    attributes:
+      label: Links
+      description: Optional. Issues, discussions or measurements that support the proposal.
+      placeholder: https://
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: |
+        **What happens next**
+
+        All source maintainers see requests; the preset author reviews this one. A maintainer with write access merges the validated pull request. This request alone changes nothing.

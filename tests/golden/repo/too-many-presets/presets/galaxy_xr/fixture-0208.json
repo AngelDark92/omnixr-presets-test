@@ -1,0 +1,33 @@
+{
+  "id": "fixture-0208",
+  "revision": 1,
+  "headset_id": "galaxy_xr",
+  "title": "TEST FIXTURE - not a recommendation",
+  "description": "",
+  "authors": [
+    "example-user"
+  ],
+  "tested_app_version": "1.0.0",
+  "tested_streaming_host": "SteamVr",
+  "transport": "Video",
+  "codec": "H264",
+  "changelog": "Test fixture, not a recommendation.",
+  "settings": [
+    {
+      "path": [
+        "video",
+        "transport",
+        "variant"
+      ],
+      "value": "Video"
+    },
+    {
+      "path": [
+        "video",
+        "preferred_codec",
+        "variant"
+      ],
+      "value": "H264"
+    }
+  ]
+}

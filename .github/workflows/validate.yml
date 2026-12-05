@@ -1,0 +1,67 @@
+# Validation for the preset source (SPEC.md).
+#
+# Pull requests run the tools from the base commit against the head tree, so a
+# pull request cannot change the validator that judges it. The workflow file
+# and its tools still come from the pull request merge, so the owner must
+# require code-owner review for /.github/ and tools/ (see README).
+# publish.yml re-validates the default branch commit before it releases.
+#
+# Pushes and manual runs validate the checked-out tree with its own tools.
+
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: "validate-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the trusted base tree (pull request only)
+        if: "github.event_name == 'pull_request'"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: "${{ github.event.pull_request.base.sha }}"
+          path: trusted
+          persist-credentials: false
+
+      - name: Check out the pull request merge (pull request only)
+        if: "github.event_name == 'pull_request'"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pr
+          persist-credentials: false
+
+      - name: Check out the tree (push and manual run)
+        if: "github.event_name != 'pull_request'"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate the pull request against the base tree
+        if: "github.event_name == 'pull_request'"
+        run: python3 -I trusted/tools/validate.py --root pr --base-root trusted
+
+      - name: Run the trusted unit tests (pull request only)
+        if: "github.event_name == 'pull_request'"
+        run: python3 -I -m unittest discover -s trusted/tests
+
+      - name: Validate the tree
+        if: "github.event_name != 'pull_request'"
+        run: python3 -I tools/validate.py --root .
+
+      - name: Run the unit tests
+        if: "github.event_name != 'pull_request'"
+        run: python3 -I -m unittest discover -s tests

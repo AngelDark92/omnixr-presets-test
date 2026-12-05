@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+presets.catalog.json
+scores.json
+.scratch/

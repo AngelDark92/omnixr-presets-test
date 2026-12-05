@@ -1,0 +1,14 @@
+# CODEOWNERS
+#
+# Routes review requests to the owners below. With branch protection ("Require review from
+# Code Owners") it can require an owner's review before merging. It does not grant write access.
+# The last matching rule wins, so the broader `*` rule comes first.
+
+*                                   @AngelDark92
+/.github/                           @AngelDark92
+/tools/                             @AngelDark92
+/tests/                             @AngelDark92
+/schemas/                           @AngelDark92
+/SPEC.md                            @AngelDark92
+/source.json                        @AngelDark92
+/presets/                           @AngelDark92

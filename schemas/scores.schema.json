@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scores.schema.json",
+  "title": "OmniXR rating scores (scores.json), format_version 1",
+  "description": "Editor aid only. SPEC.md is normative; when the two disagree, SPEC.md wins and this file is wrong. This schema cannot express the JSON layer of section 2 (duplicate keys, number forms, non-finite numbers, nesting depth, control and unassigned code points), the calendar check of the timestamp, byte equality with the canonical encoding, the required sort order by id with no repeats, histogram consistency against n and sum, catalog hash agreement, entry-to-catalog agreement, or the 4 MiB size limit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format_version",
+    "generated_at",
+    "source_commit",
+    "catalog_sha256",
+    "entries"
+  ],
+  "properties": {
+    "format_version": {
+      "description": "Must be 1; any other value is refused as scores.unsupported_format_version before the other fields are read.",
+      "const": 1
+    },
+    "generated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "source_commit": {
+      "$ref": "#/$defs/sha40"
+    },
+    "catalog_sha256": {
+      "description": "SHA-256 of the catalog asset bytes.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "entries": {
+      "description": "Sorted by id, one entry per catalog preset.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "revision",
+          "preset_sha256",
+          "n",
+          "sum",
+          "histogram"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/preset_id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "preset_sha256": {
+            "description": "SHA-256 of the preset's canonical bytes, revision included.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "n": {
+            "description": "Number of winning votes; 0 means Unrated and the entry is still listed.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "sum": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "histogram": {
+            "description": "Counts of 1 to 5 stars. n must equal the total and sum the star-weighted total; neither is checked here.",
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "preset_id": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "sha40": {
+      "description": "Lowercase hex Git commit id.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "timestamp": {
+      "description": "UTC timestamp; whether the date and time exist is not checked here.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "fixture-minimal",
+  "revision": 1,
+  "headset_id": "galaxy_xr",
+  "title": "TEST FIXTURE - not a recommendation",
+  "description": "Test fixture, not a recommendation. Do not publish.",
+  "authors": [
+    "example-user"
+  ],
+  "tested_app_version": "1.0.0",
+  "tested_streaming_host": "SteamVr",
+  "transport": "Video",
+  "codec": "H264",
+  "changelog": "Test fixture, not a recommendation.",
+  "settings": [
+    {
+      "path": [
+        "video",
+        "transport",
+        "variant"
+      ],
+      "value": "Video"
+    },
+    {
+      "path": [
+        "video",
+        "preferred_codec",
+        "variant"
+      ],
+      "value": "H264"
+    },
+    {
+      "path": [
+        "level_00",
+        "level_01",
+        "level_02",
+        "level_03",
+        "level_04",
+        "level_05",
+        "level_06",
+        "level_07",
+        "level_08",
+        "level_09",
+        "level_10",
+        "level_11",
+        "level_12",
+        "level_13",
+        "level_14",
+        "level_15",
+        "level_16"
+      ],
+      "value": 1
+    }
+  ]
+}

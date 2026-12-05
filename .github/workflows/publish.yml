@@ -1,0 +1,199 @@
+# Publishing pipeline for a preset source repository.
+#
+# Before the first publish:
+# - Protect the default branch: require a pull request and the "validate"
+#   check before merging.
+# - Create a "release" environment in repository settings, add required
+#   reviewers (that is the human approval), and restrict its deployment
+#   branches to the default branch.
+# - GitHub also attaches source archives (zip and tar.gz) to every release.
+#   Clients read only the presets.catalog.json asset and ignore those.
+# - Add a tag ruleset that blocks deletion and updates of v* tags: refusing to
+#   overwrite a release relies on that repository setting, not on this file.
+
+name: publish
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the tree
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate the tree
+        run: python3 -I tools/validate.py --root .
+
+      - name: Run the unit tests
+        run: python3 -I -m unittest discover -s tests
+
+  release:
+    needs: validate
+    if: "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Require the default branch
+        env:
+          REF: "${{ github.ref }}"
+          DEFAULT_BRANCH: "${{ github.event.repository.default_branch }}"
+        run: |
+          expected="refs/heads/${DEFAULT_BRANCH}"
+          if [ "${REF}" != "${expected}" ]; then
+            echo "::error::Publish runs only from the default branch (${expected}), got ${REF}."
+            exit 1
+          fi
+
+      - name: Check out the default branch commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: "${{ github.sha }}"
+          persist-credentials: false
+
+      - name: Read and check source_version
+        run: |
+          version="$(python3 -I -c 'import json; print(json.load(open("source.json", "rb"))["source_version"])')"
+          semver_re='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          if [[ ! "${version}" =~ ${semver_re} ]]; then
+            echo "::error::source.json source_version is not a valid semver: ${version}"
+            exit 1
+          fi
+          printf 'SOURCE_VERSION=%s\n' "${version}" >> "${GITHUB_ENV}"
+
+      - name: Refuse a version that is not newer than the latest release
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          REPO: "${{ github.repository }}"
+        run: |
+          if ! gh release list --repo "${REPO}" --limit 1000 --json tagName > "${RUNNER_TEMP}/releases.json" 2> "${RUNNER_TEMP}/releases.err"; then
+            echo "::error::Could not list releases."
+            cat "${RUNNER_TEMP}/releases.err"
+            exit 1
+          fi
+          python3 -I -c '
+          import json, re, sys
+
+          def parse(text):
+              match = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?", text)
+              if match is None:
+                  return None
+              prerelease = match.group(4)
+              return (int(match.group(1)), int(match.group(2)), int(match.group(3))), prerelease.split(".") if prerelease else None
+
+          def compare_prerelease(left, right):
+              if left is None and right is None:
+                  return 0
+              if left is None:
+                  return 1
+              if right is None:
+                  return -1
+              for a, b in zip(left, right):
+                  if a == b:
+                      continue
+                  if a.isdigit() and b.isdigit():
+                      return -1 if int(a) < int(b) else 1
+                  if a.isdigit():
+                      return -1
+                  if b.isdigit():
+                      return 1
+                  return -1 if a < b else 1
+              if len(left) == len(right):
+                  return 0
+              return -1 if len(left) < len(right) else 1
+
+          def compare(one, other):
+              if one[0] != other[0]:
+                  return -1 if one[0] < other[0] else 1
+              return compare_prerelease(one[1], other[1])
+
+          source = parse(sys.argv[1])
+          if source is None:
+              print("::error::source_version is not semver", file=sys.stderr)
+              sys.exit(1)
+          with open(sys.argv[2], encoding="utf-8") as handle:
+              releases = json.load(handle)
+          latest = None
+          for release in releases:
+              tag = release["tagName"]
+              if not tag.startswith("v"):
+                  print("::error::Release tag is not v<semver>: " + tag, file=sys.stderr)
+                  sys.exit(1)
+              version = parse(tag[1:])
+              if version is None:
+                  print("::error::Release tag is not v<semver>: " + tag, file=sys.stderr)
+                  sys.exit(1)
+              if latest is None or compare(latest[0], version) < 0:
+                  latest = (version, tag)
+          if latest is not None and compare(latest[0], source) >= 0:
+              print("::error::source_version " + sys.argv[1] + " must be greater than the latest release " + latest[1], file=sys.stderr)
+              sys.exit(1)
+          if latest is None:
+              print("no earlier release; accepting " + sys.argv[1])
+          else:
+              print("accepting " + sys.argv[1] + " over " + latest[1])
+          ' "${SOURCE_VERSION}" "${RUNNER_TEMP}/releases.json"
+
+      - name: Build the catalog
+        env:
+          GITHUB_SHA: "${{ github.sha }}"
+        run: |
+          python3 -I tools/build_catalog.py --root . \
+            --source-commit "${GITHUB_SHA}" \
+            --generated-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --out "${RUNNER_TEMP}/presets.catalog.json"
+
+      - name: Refuse an existing tag
+        run: |
+          set +e
+          git ls-remote --exit-code --tags origin "refs/tags/v${SOURCE_VERSION}" >/dev/null 2>&1
+          status=$?
+          set -e
+          case "${status}" in
+            0)
+              echo "::error::Tag v${SOURCE_VERSION} already exists. Releases are never overwritten, moved or deleted."
+              exit 1
+              ;;
+            2)
+              ;;
+            *)
+              echo "::error::Could not check tags: git ls-remote exited ${status}."
+              exit 1
+              ;;
+          esac
+
+      - name: Create the release
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          GITHUB_SHA: "${{ github.sha }}"
+        run: |
+          tag="v${SOURCE_VERSION}"
+          asset="${RUNNER_TEMP}/presets.catalog.json"
+          if [ "$(basename "${asset}")" != "presets.catalog.json" ]; then
+            echo "::error::Release asset is not named presets.catalog.json."
+            exit 1
+          fi
+          case "${SOURCE_VERSION}" in
+            *-*) extra="--prerelease" ;;
+            *) extra="--latest" ;;
+          esac
+          gh release create "${tag}" "${asset}" \
+            --target "${GITHUB_SHA}" \
+            --title "Presets ${SOURCE_VERSION}" \
+            --notes "Generated from ${GITHUB_SHA}." \
+            "${extra}"

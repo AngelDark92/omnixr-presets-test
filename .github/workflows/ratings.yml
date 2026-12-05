@@ -1,0 +1,214 @@
+# Rating aggregation for an OmniXR preset source.
+#
+# After creating a repository from this template:
+#   1. Settings > General > Features: enable Issues. Votes are issues.
+#   2. Settings > Actions > General: allow Actions to run.
+#   3. Create the label `rating`. The vote form (`rate.yml`) must apply it.
+#   4. Create the label `rating-excluded`. Moderators only: it stops a vote from
+#      counting without deleting the issue.
+#   5. Publish a release that includes the `presets.catalog.json` asset. Votes are
+#      counted against the published catalog, so without a release this job fails and
+#      writes no scores. It never publishes zero scores in place of a missing catalog.
+#
+# Two jobs:
+#   - `aggregate` reads the catalog and the issues (issues: read, contents: read) and
+#     uploads scores.json as an artifact. It cannot write to the repository.
+#   - `publish` needs `aggregate`, has contents: write and nothing else, and never sees
+#     issue data: it only compares the artifact with the committed file and pushes.
+#
+# Behaviour and limits:
+#   - Issue and comment text is never interpolated into a shell. The job ignores the
+#     event payload and re-reads every issue through the REST API. The aggregator reads
+#     form fields; nothing from an issue becomes a command, a path or an expression.
+#   - Issues and labels are eventually consistent: a run can see a state a few seconds
+#     old. The next event, or the daily schedule, corrects it.
+#   - GitHub-hosted runners have usage quotas. One run is a handful of API calls and two
+#     short Python invocations.
+#   - GitHub disables scheduled workflows after 60 days without repository activity.
+#     Re-enable the schedule from the Actions tab when it lapses.
+#   - Results go to the `ratings` branch only. A push made with GITHUB_TOKEN does not
+#     trigger workflows, and this workflow has no `push` trigger, so a run cannot
+#     re-trigger itself. The default branch is never written, and there are no tags,
+#     releases or issue writes.
+
+name: ratings
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted, transferred]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions: {}
+
+# One pending run only: GitHub keeps at most one queued run per group, so a burst of
+# issue events coalesces into a single aggregation over the current state.
+concurrency:
+  group: ratings
+  cancel-in-progress: false
+
+jobs:
+  aggregate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      issues: read
+      contents: read
+    steps:
+      # workflow_dispatch can be started on any branch, but aggregation always reads the
+      # default branch commit, so a dispatch elsewhere is refused rather than silently
+      # using another branch's tools. Issue and schedule events only fire on it.
+      - name: Check the run context
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          default_branch="$(gh api "repos/${GITHUB_REPOSITORY}" --jq .default_branch)"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ] && [ "${GITHUB_REF}" != "refs/heads/${default_branch}" ]; then
+            echo "::error::workflow_dispatch must run on refs/heads/${default_branch}, not ${GITHUB_REF}."
+            exit 1
+          fi
+
+      # The issue, schedule and dispatch events all resolve to the default branch commit.
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: src
+          persist-credentials: false
+
+      - name: Download the published catalog
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/cat"
+          if ! gh release view --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "::error::No release in ${GITHUB_REPOSITORY}. Publish presets.catalog.json as a release asset first; no scores written."
+            exit 1
+          fi
+          gh release download --repo "${GITHUB_REPOSITORY}" --pattern presets.catalog.json --dir "${RUNNER_TEMP}/cat"
+          if [ ! -f "${RUNNER_TEMP}/cat/presets.catalog.json" ]; then
+            echo "::error::The latest release has no presets.catalog.json asset; no scores written."
+            exit 1
+          fi
+
+      - name: Fetch every issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues?state=all&per_page=100" > "${RUNNER_TEMP}/issues.json"
+
+      - name: Aggregate scores
+        run: |
+          set -euo pipefail
+          python3 -I src/tools/aggregate_ratings.py \
+            --catalog "${RUNNER_TEMP}/cat/presets.catalog.json" \
+            --issues "${RUNNER_TEMP}/issues.json" \
+            --generated-at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --out "${RUNNER_TEMP}/scores.json" \
+            --report "${RUNNER_TEMP}/report.json"
+
+      # validate.py has no scores CLI, so call check_scores with the catalog bytes:
+      # scores.catalog_hash_mismatch and scores.entry_mismatch need both documents.
+      - name: Check the scores against the catalog
+        run: |
+          set -euo pipefail
+          python3 -I -c 'import os, sys; sys.path.insert(0, os.path.abspath(sys.argv[1])); import validate; catalog = open(sys.argv[2], "rb").read(); scores = open(sys.argv[3], "rb").read(); findings = validate.check_scores(scores, catalog); [sys.stderr.write(f"{f.file}: {f.code}: {f.detail}\n") for f in findings]; sys.exit(1 if findings else 0)' \
+            src/tools "${RUNNER_TEMP}/cat/presets.catalog.json" "${RUNNER_TEMP}/scores.json"
+
+      # The report holds counts and issue numbers only.
+      - name: Write the report to the job summary
+        run: |
+          set -euo pipefail
+          {
+            echo '## Ratings report'
+            echo
+            echo '```json'
+            cat "${RUNNER_TEMP}/report.json"
+            echo
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      # Hands scores.json to `publish`. Only that file crosses the job boundary; the
+      # issues and the catalog stay in this job.
+      - name: Upload the scores
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scores
+          path: ${{ runner.temp }}/scores.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: aggregate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download the scores
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: scores
+          path: ${{ runner.temp }}/artifact
+
+      # The only write in this workflow: scores.json on the `ratings` branch, which holds
+      # that one file. Pushes are plain (never forced), so an unexpected remote state
+      # fails instead of being overwritten. The token is read from this step's
+      # environment by a credential helper and never appears in an argument, a file or
+      # the log. This job has no checkout and no issue access.
+      - name: Publish to the ratings branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          scores="${RUNNER_TEMP}/artifact/scores.json"
+          work="${RUNNER_TEMP}/ratings-branch"
+          auth=(-c credential.helper= -c 'credential.helper=!f() { printf "username=x-access-token\npassword=%s\n" "${GH_TOKEN}"; }; f')
+
+          git init --quiet "${work}"
+          git -C "${work}" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -C "${work}" config user.name "github-actions[bot]"
+          git -C "${work}" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Probe the branch: 0 = exists, 2 = no such ref (first run), anything else is a
+          # real failure and is reported as such instead of being read as "first run".
+          set +e
+          git -C "${work}" "${auth[@]}" ls-remote --exit-code --heads origin ratings >/dev/null
+          status=$?
+          set -e
+          case "${status}" in
+            0)
+              git -C "${work}" "${auth[@]}" fetch --quiet --depth=1 origin ratings
+              git -C "${work}" checkout --quiet --detach FETCH_HEAD
+              # Compare parsed documents, not text: generated_at changes on every run.
+              set +e
+              same="$(python3 -I -c 'import json, sys; a, b = (json.load(open(p, "rb")) for p in sys.argv[1:3]); [doc.pop("generated_at", None) for doc in (a, b)]; print("same" if a == b else "different")' "${work}/scores.json" "${scores}" 2>&1)"
+              compare=$?
+              set -e
+              if [ "${compare}" -ne 0 ]; then
+                printf '%s\n' "${same}" >&2
+                echo "::error::scores.json on the ratings branch (${work}/scores.json) is unreadable, not valid JSON, or not a scores document; refusing to overwrite it."
+                exit 1
+              fi
+              if [ "${same}" = "same" ]; then
+                echo "Scores unchanged apart from generated_at; nothing to publish."
+                exit 0
+              fi
+              ;;
+            2)
+              # No ratings branch yet: start an orphan that holds scores.json only.
+              git -C "${work}" checkout --quiet -b ratings
+              ;;
+            *)
+              echo "::error::git ls-remote for the ratings branch exited with ${status}; refusing to publish. See the error above."
+              exit 1
+              ;;
+          esac
+
+          cp "${scores}" "${work}/scores.json"
+          git -C "${work}" add scores.json
+          git -C "${work}" commit --quiet -m "chore(ratings): update scores"
+          git -C "${work}" "${auth[@]}" push origin "HEAD:refs/heads/ratings"

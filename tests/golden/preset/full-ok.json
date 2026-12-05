@@ -1,0 +1,67 @@
+{
+  "id": "fixture-full",
+  "revision": 7,
+  "headset_id": "galaxy_xr",
+  "title": "TEST FIXTURE - not a recommendation",
+  "description": "Test fixture, not a recommendation. Do not publish.",
+  "authors": [
+    "example-user"
+  ],
+  "tested_app_version": "1.5.0",
+  "tested_streaming_host": "SteamVr",
+  "transport": "PyroWave",
+  "codec": null,
+  "changelog": "Test fixture, not a recommendation.",
+  "settings": [
+    {
+      "path": [
+        "video",
+        "transport",
+        "variant"
+      ],
+      "value": "PyroWave"
+    },
+    {
+      "path": [
+        "video",
+        "bitrate_mbps"
+      ],
+      "value": 1.0
+    },
+    {
+      "path": [
+        "video",
+        "framerate"
+      ],
+      "value": -0.0
+    },
+    {
+      "path": [
+        "video",
+        "0"
+      ],
+      "value": "object key"
+    },
+    {
+      "path": [
+        "video",
+        0
+      ],
+      "value": "array index"
+    }
+  ],
+  "app_version_min": "1.0.0",
+  "app_version_max_exclusive": "2.0.0",
+  "gpu_vendor": "nvidia",
+  "hardware": {
+    "gpu_model": "TEST FIXTURE GPU",
+    "cpu_model": "TEST FIXTURE CPU",
+    "vram_mib": 24576,
+    "ram_mib": 65536,
+    "ap_model": "TEST FIXTURE AP",
+    "wifi_standard": "wifi6e",
+    "band": "5ghz",
+    "pc_uplink": "wired",
+    "network_topology": "dedicated"
+  }
+}

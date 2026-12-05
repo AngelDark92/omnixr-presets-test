@@ -1,0 +1,10 @@
+{
+  "format_version": 2,
+  "display_name": "TEST FIXTURE - OmniXR community presets",
+  "description": "Test fixture, not a recommendation: source used by the golden cases.",
+  "source_version": "1.0.0",
+  "license": "CC-BY-4.0",
+  "maintainers": [
+    "example-user"
+  ]
+}

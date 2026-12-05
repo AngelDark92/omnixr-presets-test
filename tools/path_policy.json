@@ -1,0 +1,532 @@
+{
+  "format_version": 1,
+  "note": "Copy of the denied and retired rules of alvr/dashboard/src/dashboard/components/community_presets/rules.rs (SPEC.md section 5). Change both together. Rule kinds: prefix (below_only, covers), segment, last_segment.",
+  "denied": [
+    {
+      "prefix": [
+        "headset",
+        "profile"
+      ],
+      "reason": "changes the headset identity; pick the headset profile in the headset settings"
+    },
+    {
+      "prefix": [
+        "audio",
+        "device_source"
+      ],
+      "reason": "selects system audio devices; choose them on this PC"
+    },
+    {
+      "prefix": [
+        "connection",
+        "streaming_host"
+      ],
+      "reason": "a preset must not switch the PC runtime; the author's host is recorded as tested_streaming_host"
+    },
+    {
+      "prefix": [
+        "connection",
+        "allow_remote_dashboard"
+      ],
+      "reason": "remote access policy; not set by presets"
+    },
+    {
+      "prefix": [
+        "connection",
+        "allow_untrusted_http"
+      ],
+      "reason": "remote access policy; not set by presets"
+    },
+    {
+      "prefix": [
+        "connection",
+        "client_discovery"
+      ],
+      "reason": "pairing and trust; not set by presets"
+    },
+    {
+      "prefix": [
+        "connection",
+        "enable_on_connect_script"
+      ],
+      "reason": "runs local scripts; not set by presets"
+    },
+    {
+      "prefix": [
+        "connection",
+        "enable_on_disconnect_script"
+      ],
+      "reason": "runs local scripts; not set by presets"
+    },
+    {
+      "prefix": [
+        "connection",
+        "osc_local_port"
+      ],
+      "reason": "network endpoint; presets never set endpoints"
+    },
+    {
+      "prefix": [
+        "connection",
+        "stream_port"
+      ],
+      "reason": "network endpoint; presets never set endpoints"
+    },
+    {
+      "prefix": [
+        "connection",
+        "web_server_port"
+      ],
+      "reason": "network endpoint; presets never set endpoints"
+    },
+    {
+      "prefix": [
+        "connection",
+        "statistics_history_size"
+      ],
+      "reason": "local housekeeping, logging or capture; not a streaming setting"
+    },
+    {
+      "prefix": [
+        "connection",
+        "wired_client_autolaunch"
+      ],
+      "reason": "launches a local app; not set by presets"
+    },
+    {
+      "prefix": [
+        "connection",
+        "wired_client_type"
+      ],
+      "reason": "names a local app; not set by presets"
+    },
+    {
+      "prefix": [
+        "extra",
+        "capture"
+      ],
+      "reason": "local housekeeping, logging or capture; not a streaming setting"
+    },
+    {
+      "prefix": [
+        "extra",
+        "logging"
+      ],
+      "reason": "local housekeeping, logging or capture; not a streaming setting"
+    },
+    {
+      "prefix": [
+        "extra",
+        "new_version_popup"
+      ],
+      "reason": "local housekeeping, logging or capture; not a streaming setting"
+    },
+    {
+      "prefix": [
+        "extra",
+        "open_setup_wizard"
+      ],
+      "reason": "local housekeeping, logging or capture; not a streaming setting"
+    },
+    {
+      "prefix": [
+        "extra",
+        "steamvr_launcher"
+      ],
+      "reason": "local housekeeping, logging or capture; not a streaming setting"
+    },
+    {
+      "prefix": [
+        "headset",
+        "emulation_mode"
+      ],
+      "reason": "headset identity (serial number); not set by presets"
+    },
+    {
+      "prefix": [
+        "headset",
+        "extra_openvr_props"
+      ],
+      "reason": "free-form OpenVR properties; not set by presets"
+    },
+    {
+      "prefix": [
+        "headset",
+        "controllers",
+        "content",
+        "emulation_mode"
+      ],
+      "reason": "controller identity (serial number); not set by presets"
+    },
+    {
+      "prefix": [
+        "headset",
+        "controllers",
+        "content",
+        "extra_openvr_props"
+      ],
+      "reason": "free-form OpenVR properties; not set by presets"
+    },
+    {
+      "prefix": [
+        "headset",
+        "controllers",
+        "content",
+        "button_mappings"
+      ],
+      "reason": "custom button remap tables are not part of presets"
+    },
+    {
+      "prefix": [
+        "headset",
+        "body_tracking",
+        "content",
+        "sink",
+        "VrchatBodyOsc",
+        "port"
+      ],
+      "reason": "network endpoint; presets never set endpoints"
+    },
+    {
+      "prefix": [
+        "headset",
+        "vmc",
+        "content",
+        "host"
+      ],
+      "reason": "host name or address; not set by presets"
+    },
+    {
+      "prefix": [
+        "headset",
+        "vmc",
+        "content",
+        "port"
+      ],
+      "reason": "network endpoint; presets never set endpoints"
+    },
+    {
+      "prefix": [
+        "video",
+        "headset_layers",
+        "fovea_diagnostic"
+      ],
+      "reason": "diagnostic overlay; never part of a preset"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "content",
+        "debug_telemetry"
+      ],
+      "reason": "diagnostics; never part of a preset"
+    },
+    {
+      "prefix": [
+        "video",
+        "adapter_index"
+      ],
+      "reason": "selects a local GPU adapter; choose it on this PC"
+    },
+    {
+      "prefix": [
+        "video",
+        "mediacodec_extra_options"
+      ],
+      "reason": "free-form decoder options; not part of presets"
+    },
+    {
+      "prefix": [
+        "stream_pools"
+      ],
+      "reason": "profile-file data, not a session setting"
+    },
+    {
+      "last_segment": "gui_collapsed",
+      "reason": "dashboard layout state, not a setting"
+    },
+    {
+      "segment": "password",
+      "reason": "credentials are never part of a preset"
+    },
+    {
+      "segment": "token",
+      "reason": "credentials are never part of a preset"
+    },
+    {
+      "segment": "secret",
+      "reason": "credentials are never part of a preset"
+    },
+    {
+      "segment": "hostname",
+      "reason": "host identifiers are never part of a preset"
+    },
+    {
+      "segment": "hostnames",
+      "reason": "host identifiers are never part of a preset"
+    },
+    {
+      "segment": "serial_number",
+      "reason": "device identifiers are never part of a preset"
+    },
+    {
+      "segment": "ssid",
+      "reason": "network identifiers are never part of a preset"
+    },
+    {
+      "segment": "mac_address",
+      "reason": "network identifiers are never part of a preset"
+    },
+    {
+      "segment": "ip_address",
+      "reason": "network identifiers are never part of a preset"
+    },
+    {
+      "segment": "client_hostnames",
+      "reason": "host identifiers are never part of a preset"
+    },
+    {
+      "segment": "trusted_clients",
+      "reason": "pairing data is never part of a preset"
+    },
+    {
+      "segment": "paired_devices",
+      "reason": "pairing data is never part of a preset"
+    },
+    {
+      "segment": "pairing",
+      "reason": "pairing data is never part of a preset"
+    }
+  ],
+  "retired": [
+    {
+      "prefix": [
+        "audio",
+        "game_audio",
+        "content",
+        "device"
+      ],
+      "replaced_by": "audio.device_source",
+      "reason": "setting was replaced by audio.device_source"
+    },
+    {
+      "prefix": [
+        "audio",
+        "microphone",
+        "content",
+        "devices"
+      ],
+      "replaced_by": "audio.device_source",
+      "reason": "setting was replaced by audio.device_source"
+    },
+    {
+      "prefix": [
+        "headset",
+        "face_tracking"
+      ],
+      "replaced_by": "headset.eye_tracking and the headset.face_tracking switch",
+      "reason": "setting was replaced by headset.eye_tracking and the headset.face_tracking switch",
+      "below_only": true,
+      "covers": false
+    },
+    {
+      "prefix": [
+        "headset",
+        "eye_tracking",
+        "content",
+        "eye_tracking_osc_override"
+      ],
+      "replaced_by": "headset.eye_tracking.content.forward_to_vrchat",
+      "reason": "setting was replaced by headset.eye_tracking.content.forward_to_vrchat",
+      "covers": false
+    },
+    {
+      "prefix": [
+        "headset",
+        "eye_tracking",
+        "content",
+        "sink"
+      ],
+      "replaced_by": "headset.eye_tracking.content.eye_tracked_foveated_encoding",
+      "reason": "setting was replaced by headset.eye_tracking.content.eye_tracked_foveated_encoding",
+      "covers": false
+    },
+    {
+      "prefix": [
+        "headset",
+        "eye_tracking",
+        "content",
+        "sources"
+      ],
+      "replaced_by": "headset.eye_tracking and the headset.face_tracking switch",
+      "reason": "setting was replaced by headset.eye_tracking and the headset.face_tracking switch",
+      "covers": false
+    },
+    {
+      "prefix": [
+        "sink"
+      ],
+      "replaced_by": "headset.eye_tracking",
+      "reason": "setting was replaced by headset.eye_tracking"
+    },
+    {
+      "prefix": [
+        "video",
+        "pyrowave_max_bitrate_mbps"
+      ],
+      "replaced_by": "video.bitrate",
+      "reason": "setting was replaced by video.bitrate"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "pyrowave_fovea_weight"
+      ],
+      "replaced_by": "video.foveated_encoding.content.fovea_quality",
+      "reason": "setting was replaced by video.foveated_encoding.content.fovea_quality"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "content",
+        "pyrowave_fovea_weight"
+      ],
+      "replaced_by": "video.foveated_encoding.content.fovea_quality",
+      "reason": "setting was replaced by video.foveated_encoding.content.fovea_quality"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "pyrowave_chroma_weight"
+      ],
+      "replaced_by": "video.foveated_encoding.content.periphery_colour_detail",
+      "reason": "setting was replaced by video.foveated_encoding.content.periphery_colour_detail"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "content",
+        "pyrowave_chroma_weight"
+      ],
+      "replaced_by": "video.foveated_encoding.content.periphery_colour_detail",
+      "reason": "setting was replaced by video.foveated_encoding.content.periphery_colour_detail"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "fovea_diagnostic"
+      ],
+      "replaced_by": "video.headset_layers.fovea_diagnostic",
+      "reason": "setting was replaced by video.headset_layers.fovea_diagnostic"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "content",
+        "fovea_diagnostic"
+      ],
+      "replaced_by": "video.headset_layers.fovea_diagnostic",
+      "reason": "setting was replaced by video.headset_layers.fovea_diagnostic"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "nonprojection_quads",
+        "content",
+        "fovea_layer_scale"
+      ],
+      "replaced_by": "video.headset_layers.fovea_layer_scale",
+      "reason": "setting was replaced by video.headset_layers.fovea_layer_scale"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "nonprojection_quads",
+        "content",
+        "fovea_feather_width"
+      ],
+      "replaced_by": "video.headset_layers.fovea_feather_width",
+      "reason": "setting was replaced by video.headset_layers.fovea_feather_width"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "nonprojection_quads",
+        "content",
+        "fovea_diagnostic"
+      ],
+      "replaced_by": "video.headset_layers.fovea_diagnostic",
+      "reason": "setting was replaced by video.headset_layers.fovea_diagnostic"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "nonprojection_quads"
+      ],
+      "replaced_by": "video.headset_layers.layout",
+      "reason": "setting was replaced by video.headset_layers.layout"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "content",
+        "nonprojection_quads",
+        "content",
+        "fovea_layer_scale"
+      ],
+      "replaced_by": "video.headset_layers.fovea_layer_scale",
+      "reason": "setting was replaced by video.headset_layers.fovea_layer_scale"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "content",
+        "nonprojection_quads",
+        "content",
+        "fovea_feather_width"
+      ],
+      "replaced_by": "video.headset_layers.fovea_feather_width",
+      "reason": "setting was replaced by video.headset_layers.fovea_feather_width"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "content",
+        "nonprojection_quads",
+        "content",
+        "fovea_diagnostic"
+      ],
+      "replaced_by": "video.headset_layers.fovea_diagnostic",
+      "reason": "setting was replaced by video.headset_layers.fovea_diagnostic"
+    },
+    {
+      "prefix": [
+        "video",
+        "foveated_encoding",
+        "content",
+        "nonprojection_quads"
+      ],
+      "replaced_by": "video.headset_layers.layout",
+      "reason": "setting was replaced by video.headset_layers.layout"
+    },
+    {
+      "segment": "eye_tracking_osc_override",
+      "replaced_by": "headset.eye_tracking.content.forward_to_vrchat",
+      "reason": "setting was replaced by headset.eye_tracking.content.forward_to_vrchat"
+    }
+  ]
+}

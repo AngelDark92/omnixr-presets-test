@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "preset.schema.json",
+  "title": "OmniXR preset, format_version 1",
+  "description": "Editor aid only. SPEC.md is normative; when the two disagree, SPEC.md wins and this file is wrong. This schema cannot express duplicate keys, number forms, control and unassigned code points, duplicate or overlapping setting paths, denied and retired paths and paths that cover them, SemVer precedence between the version fields, revision rules against a base tree, file/headset-directory name agreement, or total file size. A preset can pass here and still be refused by the app. Path segment strings are limited by code points here, not by UTF-8 bytes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "revision",
+    "headset_id",
+    "title",
+    "description",
+    "authors",
+    "tested_app_version",
+    "tested_streaming_host",
+    "transport",
+    "codec",
+    "changelog",
+    "settings"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/preset_id"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "headset_id": {
+      "$ref": "#/$defs/headset_id"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "description": "Multi-line text; at most 1000 characters.",
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 1000
+    },
+    "authors": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/handle"
+      }
+    },
+    "app_version_min": {
+      "$ref": "#/$defs/semver"
+    },
+    "app_version_max_exclusive": {
+      "$ref": "#/$defs/semver"
+    },
+    "tested_app_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "tested_streaming_host": {
+      "description": "Serialized StreamingHost enum, case-sensitive.",
+      "enum": [
+        "SteamVr",
+        "OmniXr"
+      ]
+    },
+    "transport": {
+      "description": "Serialized VideoTransport enum, case-sensitive.",
+      "enum": [
+        "Video",
+        "PyroWave",
+        "Astc"
+      ]
+    },
+    "codec": {
+      "description": "Required. Serialized CodecType enum, case-sensitive; null only when transport is PyroWave or Astc, and a string only when transport is Video.",
+      "enum": [
+        "H264",
+        "Hevc",
+        "AV1",
+        null
+      ]
+    },
+    "gpu_vendor": {
+      "enum": [
+        "nvidia",
+        "amd",
+        "intel"
+      ]
+    },
+    "hardware": {
+      "description": "Author-declared, never measured. All keys optional, no unknown keys.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gpu_model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "cpu_model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "vram_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "ram_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "ap_model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "wifi_standard": {
+          "enum": [
+            "wifi5",
+            "wifi6",
+            "wifi6e",
+            "wifi7",
+            "unknown"
+          ]
+        },
+        "band": {
+          "enum": [
+            "2.4ghz",
+            "5ghz",
+            "6ghz",
+            "unknown"
+          ]
+        },
+        "pc_uplink": {
+          "enum": [
+            "wired",
+            "wifi"
+          ]
+        },
+        "network_topology": {
+          "enum": [
+            "dedicated",
+            "shared",
+            "mesh"
+          ]
+        }
+      }
+    },
+    "changelog": {
+      "description": "Multi-line text; 1-2000 characters.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "settings": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "value"
+        ],
+        "properties": {
+          "path": {
+            "description": "1-16 segments; each is an object key (1-128 characters) or a non-negative array index up to 2^31-1. \"0\" and 0 are different segments.",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647
+                }
+              ]
+            }
+          },
+          "value": true
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "transport"
+        ],
+        "properties": {
+          "transport": {
+            "const": "Video"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "codec": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "transport"
+        ],
+        "properties": {
+          "transport": {
+            "enum": [
+              "PyroWave",
+              "Astc"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "codec": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "handle": {
+      "description": "GitHub handle: 1-39 characters, no leading or trailing hyphen, no two hyphens in a row.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$"
+    },
+    "preset_id": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "headset_id": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+    },
+    "semver": {
+      "description": "SemVer 2.0.0 without build metadata, 1-64 characters. Precedence ordering is not checked here.",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?$"
+    }
+  }
+}

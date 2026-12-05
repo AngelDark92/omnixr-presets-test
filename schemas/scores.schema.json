@@ -33,6 +33,7 @@
       "type": "array",
       "items": {
         "type": "object",
+        "description": "One preset's tally. excluded counts the votes a maintainer excluded and is not part of n, sum or histogram.",
         "additionalProperties": false,
         "required": [
           "id",
@@ -40,7 +41,8 @@
           "preset_sha256",
           "n",
           "sum",
-          "histogram"
+          "histogram",
+          "excluded"
         ],
         "properties": {
           "id": {
@@ -74,6 +76,11 @@
               "type": "integer",
               "minimum": 0
             }
+          },
+          "excluded": {
+            "description": "Votes a maintainer excluded, for example through the rating-excluded label; not counted in n, sum or histogram.",
+            "type": "integer",
+            "minimum": 0
           }
         }
       }

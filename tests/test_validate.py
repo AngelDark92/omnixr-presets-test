@@ -108,6 +108,7 @@ def entry_for(p, **over):
         "n": 0,
         "sum": 0,
         "histogram": [0, 0, 0, 0, 0],
+        "excluded": 0,
     }
     e.update(over)
     return e
@@ -1284,6 +1285,35 @@ class ScoresTests(Base):
         del e["n"]
         self.only(validate.check_scores(make_scores([e])), "field.missing")
         self.only(validate.check_scores(make_scores([], generated_at="x")), "field.pattern")
+
+    def test_excluded_is_required_and_bounded_like_n(self):
+        e = entry_for(self.a)
+        del e["excluded"]
+        result = validate.check_scores(make_scores([e, entry_for(self.b)], self.catalog), self.catalog)
+        self.only(result, "field.missing")
+        self.assertEqual(result[0].where, "/entries/0/excluded")
+        for value in (jsoncore.Num("1.0"), jsoncore.Num("2.5"), True, False, "3", None, [1], {"a": 1}):
+            with self.subTest(value=value):
+                result = validate.check_scores(make_scores([entry_for(self.a, excluded=value)]))
+                self.only(result, "field.type")
+                self.assertEqual(result[0].where, "/entries/0/excluded")
+        result = validate.check_scores(make_scores([entry_for(self.a, excluded=-1)]))
+        self.only(result, "field.range")
+        self.assertEqual(result[0].where, "/entries/0/excluded")
+        e = entry_for(self.a)
+        e["extra"] = 1
+        self.only(validate.check_scores(make_scores([e])), "field.unknown")
+
+    def test_excluded_does_not_enter_the_histogram_check(self):
+        for excluded in (0, 1, 7, 2**53):
+            with self.subTest(excluded=excluded):
+                entries = [entry_for(self.a, excluded=excluded), entry_for(self.b, excluded=3)]
+                self.ok(validate.check_scores(self.scores(entries), self.catalog))
+        e = entry_for(self.a, n=2, sum=8, histogram=[0, 0, 1, 0, 1], excluded=5)
+        self.ok(validate.check_scores(make_scores([e])))
+        e = entry_for(self.a, n=2, sum=8, histogram=[0, 0, 1, 0, 1], excluded=2)
+        e["n"] = 3
+        self.only(validate.check_scores(make_scores([e])), "scores.histogram_inconsistent")
 
     def test_findings_have_empty_file(self):
         result = validate.check_scores(self.scores([entry_for(self.b), entry_for(self.a)]), self.catalog)

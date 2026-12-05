@@ -1058,6 +1058,51 @@
       "rule": "The entry revision 2 does not match the catalog revision 1."
     },
     {
+      "id": "scores-excluded-bool",
+      "kind": "scores",
+      "file": "scores/excluded-bool.json",
+      "catalog": "bundle/ok-catalog.json",
+      "expect": "reject",
+      "code": "field.type",
+      "rule": "excluded is a boolean, and booleans are not integers."
+    },
+    {
+      "id": "scores-excluded-float",
+      "kind": "scores",
+      "file": "scores/excluded-float.json",
+      "catalog": "bundle/ok-catalog.json",
+      "expect": "reject",
+      "code": "field.type",
+      "rule": "excluded is the float 1.0, which is not an integer."
+    },
+    {
+      "id": "scores-excluded-missing",
+      "kind": "scores",
+      "file": "scores/excluded-missing.json",
+      "catalog": "bundle/ok-catalog.json",
+      "expect": "reject",
+      "code": "field.missing",
+      "rule": "The entry has no excluded field."
+    },
+    {
+      "id": "scores-excluded-negative",
+      "kind": "scores",
+      "file": "scores/excluded-negative.json",
+      "catalog": "bundle/ok-catalog.json",
+      "expect": "reject",
+      "code": "field.range",
+      "rule": "excluded is -1, below the range of 0 and above."
+    },
+    {
+      "id": "scores-excluded-string",
+      "kind": "scores",
+      "file": "scores/excluded-string.json",
+      "catalog": "bundle/ok-catalog.json",
+      "expect": "reject",
+      "code": "field.type",
+      "rule": "excluded is the string \"2\", not an integer."
+    },
+    {
       "id": "scores-histogram-inconsistent",
       "kind": "scores",
       "file": "scores/histogram-inconsistent.json",
@@ -1080,7 +1125,7 @@
       "catalog": "bundle/ok-catalog.json",
       "expect": "ok",
       "code": null,
-      "rule": "Entries that match the catalog, including its hash, are accepted."
+      "rule": "Entries that match the catalog, including its hash, are accepted; excluded counts votes that never enter n, sum or the histogram."
     },
     {
       "id": "scores-unsupported-format-version",

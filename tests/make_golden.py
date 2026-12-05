@@ -46,6 +46,11 @@ def _canonical_text(value) -> str:
         return "null"
     if isinstance(value, int):
         return str(value)
+    if isinstance(value, float):
+        lexeme = repr(value)
+        if "e" in lexeme or "E" in lexeme:
+            raise TypeError("no canonical lexeme for %r" % (value,))
+        return lexeme
     if isinstance(value, list):
         return "[" + ",".join(_canonical_text(item) for item in value) + "]"
     if isinstance(value, dict):
@@ -204,7 +209,14 @@ SAMPLE_ENTRY = {
     "n": 4,
     "sum": 12,
     "histogram": [1, 0, 2, 0, 1],
+    "excluded": 2,
 }
+
+
+def entry(**overrides):
+    doc = dict(SAMPLE_ENTRY)
+    doc.update(overrides)
+    return doc
 
 
 def scores(entries, format_version=1, catalog_sha256=CATALOG_HASH):
@@ -705,44 +717,68 @@ def cases_bundle():
 # --- ratings scores (SPEC 9.3) ----------------------------------------------
 
 def cases_scores():
-    add_doc("scores-ok", "scores", raw=canonical_bytes(scores([SAMPLE_ENTRY])),
-            expect="ok", code=None, catalog="bundle/ok-catalog.json",
-            rule="Entries that match the catalog, including its hash, are accepted.")
+    catalog = "bundle/ok-catalog.json"
+
+    add_doc("scores-ok", "scores", raw=canonical_bytes(scores([entry()])),
+            expect="ok", code=None, catalog=catalog,
+            rule="Entries that match the catalog, including its hash, are accepted; excluded counts votes that never enter n, sum or the histogram.")
 
     add_doc("scores-unsupported-format-version", "scores",
             raw=canonical_bytes(scores([], format_version=2)),
             code="scores.unsupported_format_version",
             rule="format_version is 2; only 1 is supported.")
 
-    inconsistent = dict(SAMPLE_ENTRY)
-    inconsistent["n"] = 5
     add_doc("scores-histogram-inconsistent", "scores",
-            raw=canonical_bytes(scores([inconsistent])),
+            raw=canonical_bytes(scores([entry(n=5, excluded=0)])),
             code="scores.histogram_inconsistent",
             rule="n is 5 while the histogram totals 4.")
 
     add_doc("scores-not-sorted", "scores",
             raw=canonical_bytes(scores([
                 {"id": "fixture-b", "revision": 1, "preset_sha256": sha256_hex(b"fixture-b"),
-                 "n": 0, "sum": 0, "histogram": [0, 0, 0, 0, 0]},
+                 "n": 0, "sum": 0, "histogram": [0, 0, 0, 0, 0], "excluded": 0},
                 {"id": "fixture-a", "revision": 1, "preset_sha256": sha256_hex(b"fixture-a"),
-                 "n": 0, "sum": 0, "histogram": [0, 0, 0, 0, 0]},
+                 "n": 0, "sum": 0, "histogram": [0, 0, 0, 0, 0], "excluded": 0},
             ])),
             code="scores.not_sorted",
             rule="Entries are ordered fixture-b then fixture-a, not by id.")
 
     add_doc("scores-catalog-hash-mismatch", "scores",
-            raw=canonical_bytes(scores([SAMPLE_ENTRY], catalog_sha256="0" * 64)),
+            raw=canonical_bytes(scores([entry(excluded=0)], catalog_sha256="0" * 64)),
             code="scores.catalog_hash_mismatch",
-            catalog="bundle/ok-catalog.json",
+            catalog=catalog,
             rule="catalog_sha256 is not the SHA-256 of the given catalog bytes.")
 
-    stale = dict(SAMPLE_ENTRY)
-    stale["revision"] = 2
     add_doc("scores-entry-mismatch", "scores",
-            raw=canonical_bytes(scores([stale])),
-            code="scores.entry_mismatch", catalog="bundle/ok-catalog.json",
+            raw=canonical_bytes(scores([entry(revision=2, excluded=0)])),
+            code="scores.entry_mismatch", catalog=catalog,
             rule="The entry revision 2 does not match the catalog revision 1.")
+
+    missing = entry(excluded=0)
+    del missing["excluded"]
+    add_doc("scores-excluded-missing", "scores", raw=canonical_bytes(scores([missing])),
+            code="field.missing", catalog=catalog,
+            rule="The entry has no excluded field.")
+
+    add_doc("scores-excluded-negative", "scores",
+            raw=canonical_bytes(scores([entry(excluded=-1)])),
+            code="field.range", catalog=catalog,
+            rule="excluded is -1, below the range of 0 and above.")
+
+    add_doc("scores-excluded-float", "scores",
+            raw=canonical_bytes(scores([entry(excluded=1.0)])),
+            code="field.type", catalog=catalog,
+            rule="excluded is the float 1.0, which is not an integer.")
+
+    add_doc("scores-excluded-string", "scores",
+            raw=canonical_bytes(scores([entry(excluded="2")])),
+            code="field.type", catalog=catalog,
+            rule="excluded is the string \"2\", not an integer.")
+
+    add_doc("scores-excluded-bool", "scores",
+            raw=canonical_bytes(scores([entry(excluded=True)])),
+            code="field.type", catalog=catalog,
+            rule="excluded is a boolean, and booleans are not integers.")
 
 
 # --- revision rules (SPEC 6) ------------------------------------------------

@@ -40,7 +40,6 @@ REASONS = (
     "bot_user",
     "invalid_user",
     "missing_rating_label",
-    "excluded_label",
     "closed",
     "malformed_form",
     "invalid_id",
@@ -49,7 +48,10 @@ REASONS = (
     "unknown_preset",
     "stale_revision",
     "superseded",
+    "excluded_label",  # reported for a winning candidate that carries the label (SPEC 9.2)
 )
+
+EXCLUDED_LABEL = "rating-excluded"
 
 HEADINGS = ("### Preset id", "### Revision", "### Stars (1-5)", "### Comment")
 
@@ -153,7 +155,11 @@ def _parse_form(body: object) -> tuple[str, str, str] | None:
 
 
 def _classify(issue: dict, current: dict[str, int]) -> tuple[str | None, tuple | None]:
-    """Return (reason, None) for an excluded issue or (None, (user_id, id, revision, stars))."""
+    """Return (reason, None) for an excluded issue or (None, (user_id, id, revision, stars, labelled)).
+
+    A candidate passed every reason of SPEC 9.2. ``labelled`` is True when it carries
+    ``rating-excluded``; the label is applied only after the winner is chosen.
+    """
     if "pull_request" in issue:
         return "pull_request", None
 
@@ -174,8 +180,6 @@ def _classify(issue: dict, current: dict[str, int]) -> tuple[str | None, tuple |
                 names.add(label["name"])
     if "rating" not in names:
         return "missing_rating_label", None
-    if "rating-excluded" in names:
-        return "excluded_label", None
 
     if issue.get("state") != "open":
         return "closed", None
@@ -194,7 +198,7 @@ def _classify(issue: dict, current: dict[str, int]) -> tuple[str | None, tuple |
         return "unknown_preset", None
     if int(revision) != current[preset_id]:
         return "stale_revision", None
-    return None, (user["id"], preset_id, int(revision), int(stars))
+    return None, (user["id"], preset_id, int(revision), int(stars), EXCLUDED_LABEL in names)
 
 
 def aggregate(catalog: bytes, issue_pages: list, generated_at: str) -> tuple[bytes, dict]:
@@ -229,12 +233,12 @@ def aggregate(catalog: bytes, issue_pages: list, generated_at: str) -> tuple[byt
             exclude(number, reason)
             continue
         created_at = _check_timestamp(issue.get("created_at"), f"issue #{number} created_at")
-        user_id, preset_id, revision, stars = vote
-        candidates.append((created_at, number, user_id, preset_id, revision, stars))
+        user_id, preset_id, revision, stars, labelled = vote
+        candidates.append((created_at, number, user_id, preset_id, revision, stars, labelled))
 
     winners: dict[tuple, tuple] = {}
     for cand in candidates:
-        created_at, number, user_id, preset_id, revision, _stars = cand
+        created_at, number, user_id, preset_id, revision = cand[:5]
         key = (user_id, preset_id, revision)
         best = winners.get(key)
         if best is None or (created_at, number) > (best[0], best[1]):
@@ -244,9 +248,15 @@ def aggregate(catalog: bytes, issue_pages: list, generated_at: str) -> tuple[byt
         else:
             exclude(number, "superseded")
 
-    tally = {preset_id: [0, 0, [0, 0, 0, 0, 0]] for preset_id in presets}
-    for _created, _number, _user, preset_id, _revision, stars in winners.values():
+    tally = {preset_id: [0, 0, [0, 0, 0, 0, 0], 0] for preset_id in presets}
+    counted = 0
+    for _created, number, _user, preset_id, _revision, stars, labelled in winners.values():
         entry = tally[preset_id]
+        if labelled:
+            entry[3] += 1
+            exclude(number, "excluded_label")
+            continue
+        counted += 1
         entry[0] += 1
         entry[1] += stars
         entry[2][stars - 1] += 1
@@ -254,7 +264,7 @@ def aggregate(catalog: bytes, issue_pages: list, generated_at: str) -> tuple[byt
     entries = []
     for preset_id in sorted(presets):
         preset = presets[preset_id]
-        n, total, histogram = tally[preset_id]
+        n, total, histogram, excluded_votes = tally[preset_id]
         entries.append(
             {
                 "id": preset_id,
@@ -263,6 +273,7 @@ def aggregate(catalog: bytes, issue_pages: list, generated_at: str) -> tuple[byt
                 "n": n,
                 "sum": total,
                 "histogram": histogram,
+                "excluded": excluded_votes,
             }
         )
     scores = {
@@ -279,7 +290,7 @@ def aggregate(catalog: bytes, issue_pages: list, generated_at: str) -> tuple[byt
     excluded_issues.sort(key=lambda item: (item["number"], item["reason"]))
     report = {
         "eligible": len(candidates),
-        "winning": len(winners),
+        "winning": counted,
         "excluded": {reason: excluded[reason] for reason in REASONS if reason in excluded},
         "excluded_issues": excluded_issues,
     }

@@ -25,13 +25,13 @@ CATALOG_GENERATED_AT = "2025-12-31T23:59:59Z"
 SCORES_GENERATED_AT = "2026-01-01T00:00:00Z"
 ISSUES_URL = "https://github.com/example-user/omni-presets/issues"
 
-# Reason order of SPEC 9.2; the report lists only reasons that occur.
+# Reason order of SPEC 9.2; the report lists only reasons that occur. `excluded_label` and
+# `superseded` are applied after winner selection and are not in the reason table.
 REASONS = (
     "pull_request",
     "bot_user",
     "invalid_user",
     "missing_rating_label",
-    "excluded_label",
     "closed",
     "malformed_form",
     "invalid_id",
@@ -39,8 +39,9 @@ REASONS = (
     "invalid_stars",
     "unknown_preset",
     "stale_revision",
-    "superseded",
 )
+
+POST_REASONS = ("excluded_label", "superseded")
 
 HEADINGS = ("### Preset id", "### Revision", "### Stars (1-5)", "### Comment")
 
@@ -193,6 +194,10 @@ def build_issues() -> list[dict]:
         132: make_user("stale-voter", 132),
         133: make_user("closed-unrated", 133),
         134: make_user("stale-unrated", 134),
+        135: make_user("labelled-pair", 135),
+        136: make_user("closed-labelled", 136),
+        137: make_user("stale-labelled", 137),
+        138: make_user("unrated-labelled", 138),
     }
     bot_type = make_user("tidy-bot", 9001, "Bot")
     bot_login = make_user("merge-guard[bot]", 9002, "User")
@@ -355,12 +360,56 @@ def build_issues() -> list[dict]:
         vote(42, user[130], "fixture-beta", 1, "five", "2026-01-19T16:00:00Z"),
         vote(43, user[131], "fixture-delta", 1, 4, "2026-01-19T16:30:00Z"),
         vote(44, user[132], "fixture-alpha", 1, 3, "2026-01-19T17:00:00Z"),
+        # Moderator label on the newest vote of a repeat voter: the labelled winner is excluded,
+        # the older unlabelled vote is superseded and does not count.
+        vote(45, user[135], "fixture-beta", 1, 4, "2026-01-23T10:00:00Z"),
+        vote(
+            46,
+            user[135],
+            "fixture-beta",
+            1,
+            2,
+            "2026-01-24T10:00:00Z",
+            labels=("rating", "rating-excluded"),
+        ),
+        # The label alone does not put an issue into excluded: these fail an earlier reason.
+        vote(
+            47,
+            user[136],
+            "fixture-alpha",
+            2,
+            5,
+            "2026-01-27T10:00:00Z",
+            labels=("rating", "rating-excluded"),
+            state="closed",
+            state_reason="completed",
+        ),
+        vote(
+            48,
+            user[137],
+            "fixture-alpha",
+            1,
+            4,
+            "2026-01-28T10:00:00Z",
+            labels=("rating", "rating-excluded"),
+        ),
+        # A labelled winner on the otherwise unrated preset: n 0, excluded 1.
+        vote(
+            49,
+            user[138],
+            "fixture-unrated",
+            1,
+            3,
+            "2026-01-29T10:00:00Z",
+            labels=("rating", "rating-excluded"),
+        ),
     ]
     return page1 + page2
 
 
-# Declared intent. Winners count; superseded lost the (user.id, preset, revision) tie-break;
-# excluded names the first reason of SPEC 9.2 that applies.
+# Declared intent. Winners take their (user.id, preset, revision) group; LABELLED winners won
+# the group but carry `rating-excluded`, so they count in the preset's `excluded`, not in
+# n/sum/histogram. Superseded lost the tie-break. Excluded names the first reason of SPEC 9.2.
 
 WINNERS = {
     3: ("fixture-alpha", 2, 5),
@@ -372,6 +421,7 @@ WINNERS = {
     12: ("fixture-alpha", 2, 3),
     15: ("fixture-alpha", 2, 2),
     16: ("fixture-beta", 1, 5),
+    17: ("fixture-beta", 1, 5),
     18: ("fixture-alpha", 2, 1),
     19: ("fixture-beta", 1, 2),
     21: ("fixture-alpha", 2, 5),
@@ -381,12 +431,18 @@ WINNERS = {
     32: ("fixture-alpha", 2, 5),
     35: ("fixture-beta", 1, 4),
     40: ("fixture-alpha", 2, 2),
+    46: ("fixture-beta", 1, 2),
+    49: ("fixture-unrated", 1, 3),
 }
 
-# 30 loses to 32 (later created_at); 34 loses to 35 (same created_at, higher number).
+LABELLED = {17, 46, 49}
+
+# 30 loses to 32 (later created_at); 34 loses to 35 (same created_at, higher number);
+# 45 loses to the labelled 46 and does not resurface.
 SUPERSEDED = {
     30: ("fixture-alpha", 2, 1),
     34: ("fixture-beta", 1, 2),
+    45: ("fixture-beta", 1, 4),
 }
 
 EXCLUDED = {
@@ -397,7 +453,6 @@ EXCLUDED = {
     10: "bot_user",
     13: "invalid_user",
     14: "missing_rating_label",
-    17: "excluded_label",
     20: "closed",
     22: "malformed_form",
     23: "malformed_form",
@@ -414,6 +469,8 @@ EXCLUDED = {
     42: "invalid_stars",
     43: "unknown_preset",
     44: "stale_revision",
+    47: "closed",
+    48: "stale_revision",
 }
 
 
@@ -439,8 +496,19 @@ def check_intent(issues: list[dict], presets: list[dict]) -> None:
             raise ValueError(f"issue {number}: stars {stars!r} outside 1..5")
 
     for number, reason in EXCLUDED.items():
-        if reason not in REASONS or reason == "superseded":
+        if reason not in REASONS or reason in POST_REASONS:
             raise ValueError(f"issue {number}: bad exclusion reason {reason!r}")
+
+    if not LABELLED <= set(WINNERS):
+        raise ValueError(f"labelled winners must win their group: {sorted(LABELLED - set(WINNERS))}")
+    for number, issue in by_number.items():
+        labels = {label["name"] for label in issue["labels"]}
+        if "rating-excluded" in labels and number not in LABELLED | set(EXCLUDED):
+            raise ValueError(f"issue {number}: carries rating-excluded but is declared as a counted winner")
+    for number in LABELLED:
+        labels = {label["name"] for label in by_number[number]["labels"]}
+        if "rating-excluded" not in labels:
+            raise ValueError(f"issue {number}: declared labelled winner but the issue has no label")
 
     def key_of(number: int, vote_intent: dict) -> tuple[object, str, int]:
         preset_id, revision, _stars = vote_intent[number]
@@ -458,10 +526,23 @@ def check_intent(issues: list[dict], presets: list[dict]) -> None:
             raise ValueError(f"issue {number}: superseded vote has no winning vote in its group")
 
 
+def counted_votes(preset_id: str) -> list[int]:
+    """Winning votes that carry no `rating-excluded` label."""
+    return [
+        stars
+        for number, (vid, _revision, stars) in WINNERS.items()
+        if vid == preset_id and number not in LABELLED
+    ]
+
+
+def excluded_votes(preset_id: str) -> int:
+    return sum(1 for number, (vid, _revision, _stars) in WINNERS.items() if vid == preset_id and number in LABELLED)
+
+
 def build_scores(presets: list[dict]) -> dict:
     entries = []
     for preset in presets:
-        votes = [stars for preset_id, _revision, stars in WINNERS.values() if preset_id == preset["id"]]
+        votes = counted_votes(preset["id"])
         histogram = [0, 0, 0, 0, 0]
         for stars in votes:
             histogram[stars - 1] += 1
@@ -473,6 +554,7 @@ def build_scores(presets: list[dict]) -> dict:
                 "n": len(votes),
                 "sum": sum(votes),
                 "histogram": histogram,
+                "excluded": excluded_votes(preset["id"]),
             }
         )
     return {
@@ -488,14 +570,18 @@ def build_report() -> dict:
     excluded: dict[str, int] = {}
     for reason in EXCLUDED.values():
         excluded[reason] = excluded.get(reason, 0) + 1
+    excluded["excluded_label"] = len(LABELLED)
     excluded["superseded"] = len(SUPERSEDED)
     excluded_issues = [{"number": number, "reason": reason} for number, reason in EXCLUDED.items()]
+    excluded_issues += [{"number": number, "reason": "excluded_label"} for number in LABELLED]
     excluded_issues += [{"number": number, "reason": "superseded"} for number in SUPERSEDED]
     excluded_issues.sort(key=lambda item: item["number"])
     return {
         "eligible": len(WINNERS) + len(SUPERSEDED),
-        "winning": len(WINNERS),
-        "excluded": {reason: excluded[reason] for reason in REASONS if reason in excluded},
+        "winning": len(WINNERS) - len(LABELLED),
+        "excluded": {
+            reason: excluded[reason] for reason in REASONS + POST_REASONS if reason in excluded
+        },
         "excluded_issues": excluded_issues,
     }
 
@@ -515,15 +601,22 @@ Not real presets, issues, users or votes: titles start with `TEST FIXTURE`, ever
 body is invented. Hand-built, so the expected files must not be read as round-trip output.
 
 - `catalog.json` - canonical bundle: presets `fixture-alpha` (revision 2, rated),
-  `fixture-beta` (revision 1, rated), `fixture-unrated` (revision 1, no valid vote).
+  `fixture-beta` (revision 1, rated), `fixture-unrated` (revision 1, no counted vote).
 - `issues_page1.json`, `issues_page2.json` - GitHub REST issue lists in page order, as
   `GET /repos/{owner}/{repo}/issues?state=all` returns them. Covers every exclusion reason of
   SPEC 9.2, superseding by `created_at` and by higher number, a newer closed vote that does not
   replace an older open one, forged identities, and shell metacharacters kept as text.
-- `expected_scores.json` - expected `scores.json`: `fixture-alpha` n 12 sum 43, `fixture-beta`
-  n 6 sum 20, `fixture-unrated` n 0.
-- `expected_report.json` - expected report: `eligible` 20, `winning` 18, per-reason counts and
-  the excluded issue numbers.
+- `expected_scores.json` - expected `scores.json`:
+  `fixture-alpha` n 12 sum 43 excluded 0, `fixture-beta` n 6 sum 20 excluded 2,
+  `fixture-unrated` n 0 excluded 1.
+- `expected_report.json` - expected report: `eligible` 24 (candidates), `winning` 18 (winners that
+  count in `n`; the three labelled winners are not in `winning`), per-reason counts and the
+  excluded issue numbers.
+
+`rating-excluded` is applied after the winner is chosen: a labelled winner counts in the
+preset's `excluded` and not in `n`/`sum`/`histogram`, and an older vote of that user stays
+`superseded` instead of counting. Labelled issues that fail an earlier reason (closed, stale
+revision, bot, pull request, malformed) are not counted in `excluded`.
 
 Regenerate from the source root:
 
@@ -579,10 +672,10 @@ def main() -> int:
     for entry in scores["entries"]:
         print(
             f"{entry['id']}: n={entry['n']} sum={entry['sum']} "
-            f"histogram={entry['histogram']}"
+            f"histogram={entry['histogram']} excluded={entry['excluded']}"
         )
     print(f"report: eligible={report['eligible']} winning={report['winning']}")
-    for reason in REASONS:
+    for reason in REASONS + POST_REASONS:
         if reason in report["excluded"]:
             print(f"excluded.{reason}={report['excluded'][reason]}")
     return 0

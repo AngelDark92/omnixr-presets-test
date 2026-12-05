@@ -1,12 +1,12 @@
 # OmniXR preset source: specification (format_version 1)
 
 This file is normative. The Python tools in `tools/`, the JSON schemas in `schemas/`, the golden
-cases in `tests/golden/` and the OmniXR app (Rust) all follow it. If they disagree, this file wins
-and the disagreement is a bug. Words MUST/MUST NOT are meant literally.
+cases in `tests/golden/` and the OmniXR app (Rust) all follow it. When one of them disagrees with
+this file, this file wins and the disagreement is a bug. MUST and MUST NOT are meant literally.
 
-A source is a public GitHub repository holding preset data. A source is data only: it never holds
-code that the app runs, and it cannot define headsets. Invalid input is refused or skipped with the
-exact reason code below. Nothing is coerced, clamped or replaced.
+A source is a public GitHub repository that holds preset data and nothing else. It never contains
+code the app runs, and it can't define headsets. Bad input is refused or skipped, and the reason
+code below says why. Nothing is coerced, clamped or replaced.
 
 ## 1. Repository layout
 
@@ -131,8 +131,8 @@ first), in this order: transport entry, then codec entry. `where` is `/settings`
 `/settings/<index>/value` for conflict. A consuming app that finds the same disagreement reports the
 reserved code `app.metadata_conflict` (section 10) and does not load the preset.
 
-`tested_streaming_host` is a filter and a note about how the author tested. A preset never changes
-the streaming host (`connection.streaming_host` is denied, 5.3).
+`tested_streaming_host` records which host the author tested with, and apps use it as a filter. A
+preset never changes the streaming host: `connection.streaming_host` is denied (5.3).
 
 ### 4.1 Settings entries
 
@@ -180,20 +180,21 @@ All keys optional, none unknown: `gpu_model` str 1-80, `cpu_model` str 1-80, `vr
 
 ### 5.1 Authority and conformance levels
 
-The app holds the authoritative allowlist: `alvr/dashboard/src/dashboard/components/community_presets/rules.rs`
-(every settings path is allowed or denied; a path that is neither is refused as unclassified, test
-enforced). `tools/path_policy.json` is the copy of its denied and retired rules that CI uses.
-**`rules.rs` and `path_policy.json` must change together**; a golden case per rule keeps them
-honest. The template cannot know the app's whole settings tree, so a preset can pass the template
-validator and still have an entry skipped by the app (unknown path, type-invalid or out-of-range
-value). That is expected.
+The authoritative allowlist lives in the app:
+`alvr/dashboard/src/dashboard/components/community_presets/rules.rs`. Every settings path there is
+either allowed or denied, and a test fails when a path is neither, so the app refuses an
+unclassified path. `tools/path_policy.json` copies the denied and retired rules for CI.
+**`rules.rs` and `path_policy.json` must change together**; one golden case per rule keeps them
+honest. The template can't know the app's whole settings tree. A preset can therefore pass the
+template validator and still have an entry skipped by the app, for an unknown path or a value of the
+wrong type or outside its range. That is expected.
 
 Two conformance levels, one rule set:
 
 - **Publishing tools** (`validate.py`, CI, any release check) REFUSE a preset that contains a
   denied or retired settings path.
 - **Consuming apps** load the preset, skip that entry and show it with its reason. They never
-  convert or replace it, and they never stage it.
+  convert or replace it, and they never load it.
 
 ### 5.2 Matching
 
@@ -250,22 +251,25 @@ and the same three below `video.foveated_encoding.content` (the diagnostic now p
 object shape; the path itself is the current switch). "Strictly below" also covers keys inside a
 value: `headset.face_tracking` with the value `{"content": 1}` is retired.
 
+### 5.5 Allowed on purpose (user decision, December 5)
+
+A preset may carry the eye and face sharing settings: `headset.eye_tracking` (the switch),
+`headset.eye_tracking.content.forward_to_vrchat`,
+`headset.eye_tracking.content.share_with_pc_applications` and `headset.face_tracking`. They show up
+in the preview like any other change. They are loaded only when the user presses "Load changes";
+settings that need a SteamVR restart then wait in the pending bar until the user presses Apply, and
+the others take effect on Load changes. Existing consent prompts, headset permission requests and
+errors are never bypassed and still appear. A preset carries settings and
+never eye or face sample data. The template validator reports nothing for these paths.
+
 ### 5.5a Headset layers
 
 `video.headset_layers.{layout,quad_distance_m,fovea_layer_scale,fovea_feather_width,top_layer}` are
-allowed (Advanced level, no Debug-view gate). Their value ranges (`quad_distance_m` 1 to 100,
-`fovea_layer_scale` 0.5 to 2.0, `fovea_feather_width` 0 to 1) are app-level checks: the template
-validator does not range-check setting values, and the app skips an out-of-range value with its
-reason and never clamps it. `video.headset_layers.fovea_diagnostic` is a debug overlay and is denied.
-
-### 5.5 Allowed on purpose (user decision, December 5)
-
-The eye and face sharing settings may be part of a preset: `headset.eye_tracking` (the switch),
-`headset.eye_tracking.content.forward_to_vrchat`,
-`headset.eye_tracking.content.share_with_pc_applications` and `headset.face_tracking`. They are
-previewed like any other change and staged only by the user's own Apply. Existing consent prompts,
-headset permission requests and errors are never bypassed. A preset carries settings only, never eye
-or face sample data. The template validator reports nothing for these paths.
+allowed (Advanced level, no Debug-view gate). Their ranges (`quad_distance_m` 1 to 100,
+`fovea_layer_scale` 0.5 to 2.0, `fovea_feather_width` 0 to 1) are checked by the app, not by the
+template validator, which doesn't range-check setting values. The app skips an out-of-range value,
+shows the reason and never clamps it. `video.headset_layers.fovea_diagnostic` is a debug overlay and
+is denied.
 
 ## 6. Revision rules (repository check against a base tree)
 
@@ -388,7 +392,6 @@ that applies excludes the issue and is counted in the report:
 | `bot_user` | `user.type` is not `"User"` or the login ends in `[bot]`. |
 | `invalid_user` | `user.id` is not a positive integer. |
 | `missing_rating_label` | No label named `rating`. |
-| `excluded_label` | A label named `rating-excluded` (moderators only). |
 | `closed` | `state` is not `"open"` (a closed or deleted issue withdraws itself). |
 | `malformed_form` | A heading is missing, repeated or out of order. |
 | `invalid_id` | The id is not a `preset_id` pattern match. |
@@ -397,18 +400,30 @@ that applies excludes the issue and is counted in the report:
 | `unknown_preset` | The id is not in the catalog. |
 | `stale_revision` | The revision is not the preset's current catalog revision. |
 
+An issue that passes every row is a candidate. Moderators (and only moderators) may label a
+candidate `rating-excluded`. The label isn't a row in the table: it is looked at after the winner
+is chosen.
+
 Field text is taken as the single line between a heading and the next blank line, trimmed of
-spaces; any other layout is `malformed_form`. Among the eligible issues of one
-(`user.id`, id, revision), the one with the latest `created_at` wins; ties go to the higher issue
-number. Others are reported as `superseded`. `updated_at` is never used. Editing an issue changes
-what it says and not its `created_at`.
+spaces; any other layout is `malformed_form`. Among the candidates of one
+(`user.id`, id, revision), the one with the latest `created_at` wins, whether or not it carries
+`rating-excluded`; ties go to the higher issue number. Others are reported as `superseded`.
+`updated_at` is never used. Editing an issue changes what it says and not its `created_at`.
+
+A winner that carries the label `rating-excluded` is reported as `excluded_label` and counts in the
+preset's `excluded`, not in `n`; an older vote of the same user does not take its place. A winner
+without the label counts in `n`, `sum` and `histogram`. A user therefore counts at most once per
+preset revision, in `n` or in `excluded`, never both.
 
 ### 9.3 Scores
 
-For each catalog preset, `n` is the number of winning votes, `sum` their star total, `histogram`
-the counts of 1 to 5 stars. A preset with `n == 0` is Unrated and is still listed with n 0.
-Weighted score: `(sum + 15) / (n + 5)` (prior 3, strength 5), computed by clients, never stored.
-`raw_mean` is `sum / n` for n > 0.
+For each catalog preset, `n` is the number of winning votes that count, `sum` their star total, and
+`histogram` the counts of 1 to 5 stars. `excluded` is the number of winning votes a maintainer
+excluded (see 9.2). Invalid forms, bots, pull requests, closed issues and old revisions are never
+counted in `excluded`. It doesn't enter `n`, `sum`, `histogram` or the weighted score, and apps show
+it next to the vote count. A preset with `n == 0` is Unrated; it is still listed, with `n` 0 and its
+`excluded`. The weighted score is `(sum + 15) / (n + 5)` (prior 3, strength 5), computed by clients
+and never stored. `raw_mean` is `sum / n` for n > 0.
 
 `scores.json` (canonical bytes as in section 8):
 
@@ -416,8 +431,12 @@ Weighted score: `(sum + 15) / (n + 5)` (prior 3, strength 5), computed by client
 { "format_version": 1, "generated_at": timestamp, "source_commit": sha40,
   "catalog_sha256": sha256,
   "entries": [ { "id": preset_id, "revision": int, "preset_sha256": sha256,
-                 "n": int >= 0, "sum": int >= 0, "histogram": [int x5 >= 0] } ] }
+                 "n": int >= 0, "sum": int >= 0, "histogram": [int x5 >= 0],
+                 "excluded": int >= 0 } ] }
 ```
+
+`excluded` is required. `format_version` stays 1. A missing, negative or non-integer `excluded` is
+`field.missing`, `field.range` or `field.type`, with the same bound as `n`.
 
 Entries sorted by `id` (ids are unique). Scores codes (`check_scores`; the optional catalog bytes
 enable the cross-checks):
@@ -478,8 +497,9 @@ validation failure, 2 usage error. Never overwrites an existing `--out` unless i
 `aggregate(catalog: bytes, issue_pages: list, generated_at: str) -> (scores_bytes, report: dict)`.
 Issue pages are saved GitHub REST API JSON (`GET /repos/{owner}/{repo}/issues?state=all`, either a
 list of issue objects or a list of such lists, as `gh api --paginate --slurp` writes it). The report
-is a canonical-JSON-able dict with `eligible`, `winning`, and `excluded` (reason -> count) and a
-per-issue list of `{number, reason}` for excluded issues. CLI:
+is a canonical-JSON-able dict with `eligible` (the candidates of 9.2), `winning` (winners that count
+in `n`, so labelled winners are left out), `excluded` (reason -> count) and a per-issue list of
+`{number, reason}` for issues that did not count. CLI:
 `aggregate_ratings.py --catalog FILE --issues FILE [--issues FILE ...] --generated-at TS --out FILE [--report FILE]`.
 `source_commit` is taken from the catalog. No network access anywhere in the module.
 

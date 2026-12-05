@@ -177,10 +177,6 @@ class ExclusionReasonTests(AggregateBase):
     def test_label_name_is_case_sensitive(self):
         self.assertExcluded(make_issue(1, labels=[{"name": "Rating"}]), "missing_rating_label")
 
-    def test_excluded_label(self):
-        issue = make_issue(1, labels=[{"name": "rating"}, {"name": "rating-excluded"}])
-        self.assertExcluded(issue, "excluded_label")
-
     def test_closed(self):
         self.assertExcluded(make_issue(1, state="closed"), "closed")
 
@@ -274,9 +270,7 @@ class ExclusionReasonTests(AggregateBase):
         issue["user"]["id"] = 5
         self.assertExcluded(issue, "missing_rating_label")
         issue["labels"] = [{"name": "rating"}, {"name": "rating-excluded"}]
-        self.assertExcluded(issue, "excluded_label")
-        issue["labels"] = [{"name": "rating"}]
-        self.assertExcluded(issue, "closed")
+        self.assertExcluded(issue, "closed")  # the label is not a reason; closed still applies first
         issue["state"] = "open"
         self.assertExcluded(issue, "malformed_form")
         issue["body"] = make_body(preset_id="Bad ID", revision="x", stars="9")
@@ -299,6 +293,126 @@ class ExclusionReasonTests(AggregateBase):
         self.assertEqual(report["eligible"], 2)
         self.assertEqual(report["winning"], 1)
         self.assertEqual(entry(scores, "alpha")["histogram"], [0, 0, 0, 1, 0])
+
+
+LABELS_EXCLUDED = [{"name": "rating"}, {"name": "rating-excluded"}]
+
+
+class ExcludedLabelTests(AggregateBase):
+    """SPEC 9.2/9.3: the label is applied after the winner is chosen and feeds `excluded`, not n/sum/histogram."""
+
+    def test_labelled_winner_counts_in_excluded_only(self):
+        scores, report = self.run_agg([make_issue(1, user_id=5, stars="4", labels=LABELS_EXCLUDED)])
+        item = entry(scores, "alpha")
+        self.assertEqual((item["n"], item["sum"], item["histogram"], item["excluded"]), (0, 0, [0] * 5, 1))
+        self.assertEqual(report["excluded"], {"excluded_label": 1})
+        self.assertEqual(report["excluded_issues"], [{"number": 1, "reason": "excluded_label"}])
+        self.assertEqual((report["eligible"], report["winning"]), (1, 0))
+
+    def test_older_vote_does_not_resurface_when_newest_is_excluded(self):
+        older = make_issue(1, user_id=5, stars="2", created_at="2026-02-01T00:00:00Z")
+        newest = make_issue(2, user_id=5, stars="5", created_at="2026-02-05T00:00:00Z", labels=LABELS_EXCLUDED)
+        for issues in ([older, newest], [newest, older]):
+            scores, report = self.run_agg(issues)
+            item = entry(scores, "alpha")
+            self.assertEqual((item["n"], item["sum"], item["histogram"], item["excluded"]), (0, 0, [0] * 5, 1))
+            self.assertEqual(report["excluded"], {"superseded": 1, "excluded_label": 1})
+            self.assertEqual(
+                report["excluded_issues"],
+                [{"number": 1, "reason": "superseded"}, {"number": 2, "reason": "excluded_label"}],
+            )
+            self.assertEqual((report["eligible"], report["winning"]), (2, 0))
+
+    def test_labelled_older_vote_is_superseded_by_unlabelled_newer(self):
+        older = make_issue(1, user_id=5, stars="1", created_at="2026-02-01T00:00:00Z", labels=LABELS_EXCLUDED)
+        newer = make_issue(2, user_id=5, stars="4", created_at="2026-02-02T00:00:00Z")
+        scores, report = self.run_agg([older, newer])
+        item = entry(scores, "alpha")
+        self.assertEqual((item["n"], item["sum"], item["excluded"]), (1, 4, 0))
+        self.assertEqual(report["excluded"], {"superseded": 1})
+
+    def test_tie_goes_to_higher_number_regardless_of_label(self):
+        a = make_issue(4, user_id=5, stars="2", created_at="2026-02-01T00:00:00Z")
+        b = make_issue(9, user_id=5, stars="5", created_at="2026-02-01T00:00:00Z", labels=LABELS_EXCLUDED)
+        scores, _report = self.run_agg([a, b])
+        item = entry(scores, "alpha")
+        self.assertEqual((item["n"], item["excluded"]), (0, 1))
+
+    def test_closed_and_labelled_is_not_counted(self):
+        scores, report = self.run_agg([make_issue(1, state="closed", labels=LABELS_EXCLUDED)])
+        item = entry(scores, "alpha")
+        self.assertEqual((item["n"], item["excluded"]), (0, 0))
+        self.assertEqual(report["excluded"], {"closed": 1})
+
+    def test_labelled_stale_revision_is_not_counted(self):
+        scores, report = self.run_agg([make_issue(1, revision="9", labels=LABELS_EXCLUDED)])
+        self.assertEqual(entry(scores, "alpha")["excluded"], 0)
+        self.assertEqual(report["excluded"], {"stale_revision": 1})
+
+    def test_labelled_invalid_unknown_bot_pr_not_counted(self):
+        bot = make_issue(2, labels=LABELS_EXCLUDED, login="x[bot]")
+        issues = [
+            make_issue(1, body=make_body(stars="9"), labels=LABELS_EXCLUDED),
+            bot,
+            make_issue(3, pull_request={}, labels=LABELS_EXCLUDED),
+            make_issue(4, body=make_body(preset_id="gamma"), labels=LABELS_EXCLUDED),
+            make_issue(5, body="nope", labels=LABELS_EXCLUDED),
+            make_issue(6, user=None, labels=LABELS_EXCLUDED),
+        ]
+        scores, report = self.run_agg(issues)
+        for item in json.loads(scores)["entries"]:
+            self.assertEqual(item["excluded"], 0)
+        self.assertNotIn("excluded_label", report["excluded"])
+        self.assertEqual(report["eligible"], 0)
+
+    def test_unrated_preset_with_excluded_votes_is_listed(self):
+        issues = [make_issue(i, user_id=i, labels=LABELS_EXCLUDED) for i in (1, 2, 3)]
+        scores, report = self.run_agg(issues)
+        item = entry(scores, "alpha")
+        self.assertEqual((item["n"], item["sum"], item["histogram"], item["excluded"]), (0, 0, [0] * 5, 3))
+        self.assertEqual(entry(scores, "beta")["excluded"], 0)
+        self.assertEqual(report["excluded"], {"excluded_label": 3})
+        self.assertEqual(validate.check_scores(scores, self.catalog), [])
+
+    def test_excluded_counted_per_preset(self):
+        issues = [
+            make_issue(1, user_id=1, preset_id="alpha", labels=LABELS_EXCLUDED),
+            make_issue(2, user_id=1, preset_id="beta", revision="2", stars="3"),
+            make_issue(3, user_id=2, preset_id="beta", revision="2", labels=LABELS_EXCLUDED),
+            make_issue(4, user_id=3, preset_id="beta", revision="2", stars="1"),
+        ]
+        scores, _report = self.run_agg(issues)
+        alpha, beta = entry(scores, "alpha"), entry(scores, "beta")
+        self.assertEqual((alpha["n"], alpha["excluded"]), (0, 1))
+        self.assertEqual((beta["n"], beta["sum"], beta["excluded"]), (2, 4, 1))
+
+    def test_user_counts_at_most_once_per_preset(self):
+        issues = [
+            make_issue(i, user_id=5, stars=str(1 + i % 5), created_at=f"2026-02-{i:02d}T00:00:00Z",
+                       labels=LABELS_EXCLUDED if i % 2 else [{"name": "rating"}])
+            for i in range(1, 10)
+        ]
+        scores, report = self.run_agg(issues)
+        item = entry(scores, "alpha")
+        self.assertEqual(item["n"] + item["excluded"], 1)
+        self.assertEqual(report["eligible"], 9)
+        self.assertEqual(report["excluded"]["superseded"], 8)
+
+    def test_excluded_does_not_change_weighted_or_raw_mean(self):
+        base = [make_issue(i, user_id=i, stars=str(s)) for i, s in ((1, 4), (2, 5), (3, 3))]
+        extra = [make_issue(10 + i, user_id=100 + i, stars="1", labels=LABELS_EXCLUDED) for i in range(5)]
+        plain, _ = self.run_agg(base)
+        mixed, _ = self.run_agg(base + extra)
+        a, b = entry(plain, "alpha"), entry(mixed, "alpha")
+        self.assertEqual((a["n"], a["sum"], a["histogram"]), (b["n"], b["sum"], b["histogram"]))
+        self.assertEqual((a["excluded"], b["excluded"]), (0, 5))
+        self.assertEqual(agg.weighted_score(a["n"], a["sum"]), agg.weighted_score(b["n"], b["sum"]))
+        self.assertEqual(b["sum"] / b["n"], 4.0)
+
+    def test_label_name_is_case_sensitive(self):
+        scores, _report = self.run_agg([make_issue(1, labels=[{"name": "rating"}, {"name": "Rating-Excluded"}])])
+        item = entry(scores, "alpha")
+        self.assertEqual((item["n"], item["excluded"]), (1, 0))
 
 
 class WinnerTests(AggregateBase):
@@ -400,7 +514,7 @@ class OutputShapeTests(AggregateBase):
         scores = json.loads(scores_bytes)
         self.assertEqual([e["id"] for e in scores["entries"]], ["alpha", "mid", "zeta"])
         for item in scores["entries"]:
-            self.assertEqual((item["n"], item["sum"], item["histogram"]), (0, 0, [0, 0, 0, 0, 0]))
+            self.assertEqual((item["n"], item["sum"], item["histogram"], item["excluded"]), (0, 0, [0, 0, 0, 0, 0], 0))
         self.assertEqual(report, {"eligible": 0, "winning": 0, "excluded": {}, "excluded_issues": []})
 
     def test_envelope_fields(self):

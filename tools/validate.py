@@ -712,7 +712,7 @@ def check_bundle(data: bytes) -> list:
 # --------------------------------------------------------------------------- scores
 
 _SCORES_ORDER = ["format_version", "generated_at", "source_commit", "catalog_sha256", "entries"]
-_ENTRY_ORDER = ["id", "revision", "preset_sha256", "n", "sum", "histogram"]
+_ENTRY_ORDER = ["id", "revision", "preset_sha256", "n", "sum", "histogram", "excluded"]
 
 
 def _catalog_index(catalog: bytes):
@@ -770,6 +770,8 @@ def check_scores(data: bytes, catalog: bytes | None = None) -> list:
             _integer(out, e["n"], f"{w}/n", 0)
         if "sum" in e:
             _integer(out, e["sum"], f"{w}/sum", 0)
+        if "excluded" in e:
+            _integer(out, e["excluded"], f"{w}/excluded", 0)
         if "histogram" in e:
             h = e["histogram"]
             if not isinstance(h, list):

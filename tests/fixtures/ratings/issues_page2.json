@@ -481,5 +481,117 @@
       "login": "stale-voter",
       "type": "User"
     }
+  },
+  {
+    "body": "### Preset id\n\nfixture-beta\n\n### Revision\n\n1\n\n### Stars (1-5)\n\n4\n\n### Comment\n\nTEST FIXTURE vote for fixture-beta",
+    "created_at": "2026-01-23T10:00:00Z",
+    "html_url": "https://github.com/example-user/omni-presets/issues/45",
+    "labels": [
+      {
+        "name": "rating"
+      }
+    ],
+    "number": 45,
+    "state": "open",
+    "state_reason": null,
+    "title": "Rating",
+    "updated_at": "2026-01-23T10:00:00Z",
+    "user": {
+      "id": 135,
+      "login": "labelled-pair",
+      "type": "User"
+    }
+  },
+  {
+    "body": "### Preset id\n\nfixture-beta\n\n### Revision\n\n1\n\n### Stars (1-5)\n\n2\n\n### Comment\n\nTEST FIXTURE vote for fixture-beta",
+    "created_at": "2026-01-24T10:00:00Z",
+    "html_url": "https://github.com/example-user/omni-presets/issues/46",
+    "labels": [
+      {
+        "name": "rating"
+      },
+      {
+        "name": "rating-excluded"
+      }
+    ],
+    "number": 46,
+    "state": "open",
+    "state_reason": null,
+    "title": "Rating",
+    "updated_at": "2026-01-24T10:00:00Z",
+    "user": {
+      "id": 135,
+      "login": "labelled-pair",
+      "type": "User"
+    }
+  },
+  {
+    "body": "### Preset id\n\nfixture-alpha\n\n### Revision\n\n2\n\n### Stars (1-5)\n\n5\n\n### Comment\n\nTEST FIXTURE vote for fixture-alpha",
+    "created_at": "2026-01-27T10:00:00Z",
+    "html_url": "https://github.com/example-user/omni-presets/issues/47",
+    "labels": [
+      {
+        "name": "rating"
+      },
+      {
+        "name": "rating-excluded"
+      }
+    ],
+    "number": 47,
+    "state": "closed",
+    "state_reason": "completed",
+    "title": "Rating",
+    "updated_at": "2026-01-27T10:00:00Z",
+    "user": {
+      "id": 136,
+      "login": "closed-labelled",
+      "type": "User"
+    }
+  },
+  {
+    "body": "### Preset id\n\nfixture-alpha\n\n### Revision\n\n1\n\n### Stars (1-5)\n\n4\n\n### Comment\n\nTEST FIXTURE vote for fixture-alpha",
+    "created_at": "2026-01-28T10:00:00Z",
+    "html_url": "https://github.com/example-user/omni-presets/issues/48",
+    "labels": [
+      {
+        "name": "rating"
+      },
+      {
+        "name": "rating-excluded"
+      }
+    ],
+    "number": 48,
+    "state": "open",
+    "state_reason": null,
+    "title": "Rating",
+    "updated_at": "2026-01-28T10:00:00Z",
+    "user": {
+      "id": 137,
+      "login": "stale-labelled",
+      "type": "User"
+    }
+  },
+  {
+    "body": "### Preset id\n\nfixture-unrated\n\n### Revision\n\n1\n\n### Stars (1-5)\n\n3\n\n### Comment\n\nTEST FIXTURE vote for fixture-unrated",
+    "created_at": "2026-01-29T10:00:00Z",
+    "html_url": "https://github.com/example-user/omni-presets/issues/49",
+    "labels": [
+      {
+        "name": "rating"
+      },
+      {
+        "name": "rating-excluded"
+      }
+    ],
+    "number": 49,
+    "state": "open",
+    "state_reason": null,
+    "title": "Rating",
+    "updated_at": "2026-01-29T10:00:00Z",
+    "user": {
+      "id": 138,
+      "login": "unrated-labelled",
+      "type": "User"
+    }
   }
 ]

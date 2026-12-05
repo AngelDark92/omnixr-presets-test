@@ -575,7 +575,11 @@ class SettingsPathTests(Base):
                 self.assertLessEqual(set(rule), known, rule)
                 self.assertEqual(sum(k in rule for k in ("prefix", "segment", "last_segment")), 1, rule)
         for rule in self.policy()["retired"]:
-            self.assertEqual(rule["reason"], f"setting was replaced by {rule['replaced_by']}")
+            if rule["replaced_by"] is None:
+                # A removed setting has no successor; its reason says so.
+                self.assertTrue(rule["reason"].startswith("removed: "), rule)
+            else:
+                self.assertEqual(rule["reason"], f"setting was replaced by {rule['replaced_by']}")
 
     def test_below_only_rule(self):
         self.ok(self.check(["headset", "face_tracking"]))

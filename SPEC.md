@@ -207,7 +207,8 @@ Paths are compared segment by segment, exact, case-sensitive. A rule is one of:
 - `{"last_segment": name, "reason": text}`: matches a path whose final segment is that string.
 
 Retired rules carry `replaced_by` (a settings path as text); the reason is
-`setting was replaced by <replaced_by>`. Checks run in this order: denied rules, then retired rules.
+`setting was replaced by <replaced_by>`. A retired path may have no successor: then `replaced_by` is
+null and the reason is a text that starts with `removed: `. Checks run in this order: denied rules, then retired rules.
 (The app resolves a tie by longest rule, retired before denied before allowed; for the rules in
 this file both orders give the same class.)
 
@@ -245,7 +246,10 @@ and the same three below `video.foveated_encoding.content` (the diagnostic now p
 `video.headset_layers.fovea_diagnostic`), `video.foveated_encoding.content.nonprojection_quads` and
 `video.foveated_encoding.nonprojection_quads` and everything below them (replaced by `video.headset_layers.layout`, `.fovea_layer_scale`,
 `.fovea_feather_width` and `.fovea_diagnostic` for the matching keys), `audio.game_audio.content.device`,
-`audio.microphone.content.devices`, any path containing the segment `eye_tracking_osc_override`,
+`audio.microphone.content.devices`, `video.clientside_foveation` and everything below it
+(`.enabled`, `.content.mode` with its `Static` and `Dynamic` variants, `.content.vertical_offset_deg`;
+removed with no successor, reason `removed: the headset never applied it`), any path containing the
+segment `eye_tracking_osc_override`,
 `headset.eye_tracking.content.{eye_tracking_osc_override,sink,sources}` (these three do not count for
 `settings.path_covers_denied`), and everything strictly below `headset.face_tracking` (the old
 object shape; the path itself is the current switch). "Strictly below" also covers keys inside a

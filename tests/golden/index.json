@@ -770,6 +770,14 @@
       "rule": "The settings path sink is retired (5.4): setting was replaced by headset.eye_tracking."
     },
     {
+      "id": "preset-retired-video-clientside-foveation",
+      "kind": "preset",
+      "file": "preset/retired-video-clientside-foveation.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "The settings path video.clientside_foveation is retired (5.4): removed: the headset never applied it."
+    },
+    {
       "id": "preset-retired-video-foveated-encoding-content-fovea-diagnostic",
       "kind": "preset",
       "file": "preset/retired-video-foveated-encoding-content-fovea-diagnostic.json",
@@ -1230,6 +1238,30 @@
       "expect": "reject",
       "code": "settings.path_too_deep",
       "rule": "A settings path has 17 segments, above the limit of 16."
+    },
+    {
+      "id": "settings-retired-clientside-foveation-content-mode",
+      "kind": "preset",
+      "file": "preset/settings-retired-clientside-foveation-content-mode.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "video.clientside_foveation was removed with no replacement, so a leaf below it is retired."
+    },
+    {
+      "id": "settings-retired-clientside-foveation-content-vertical-offset",
+      "kind": "preset",
+      "file": "preset/settings-retired-clientside-foveation-content-vertical-offset.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "video.clientside_foveation was removed with no replacement, so a leaf below it is retired."
+    },
+    {
+      "id": "settings-retired-clientside-foveation-enabled",
+      "kind": "preset",
+      "file": "preset/settings-retired-clientside-foveation-enabled.json",
+      "expect": "reject",
+      "code": "settings.path_retired",
+      "rule": "video.clientside_foveation was removed with no replacement, so a leaf below it is retired."
     },
     {
       "id": "settings-value-array-index-not-a-segment",

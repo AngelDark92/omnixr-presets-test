@@ -559,6 +559,19 @@ def cases_settings():
             rule="The value's key content puts the walked path strictly below headset.face_tracking, which is retired.")
 
 
+def cases_clientside_foveation():
+    """video.clientside_foveation was removed with no successor: every shape below it is retired."""
+    leaves = (
+        ("enabled", ["video", "clientside_foveation", "enabled"], True),
+        ("content-mode", ["video", "clientside_foveation", "content", "mode", "variant"], "Static"),
+        ("content-vertical-offset", ["video", "clientside_foveation", "content", "vertical_offset_deg"], 0.0),
+    )
+    for slug_, path, value in leaves:
+        add_doc(f"settings-retired-clientside-foveation-{slug_}", "preset",
+                with_settings([(path, value)]), code="settings.path_retired",
+                rule="video.clientside_foveation was removed with no replacement, so a leaf below it is retired.")
+
+
 def cases_allowed():
     """Paths the validator must not report: SPEC 5.5, and the two policy exceptions of 5.2/5.4."""
     allowed = (
@@ -871,6 +884,7 @@ def build() -> None:
     cases_preset()
     cases_metadata()
     cases_settings()
+    cases_clientside_foveation()
     cases_allowed()
     cases_policy()
     cases_repo()

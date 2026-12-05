@@ -524,6 +524,14 @@
       "reason": "setting was replaced by video.headset_layers.layout"
     },
     {
+      "prefix": [
+        "video",
+        "clientside_foveation"
+      ],
+      "replaced_by": null,
+      "reason": "removed: the headset never applied it"
+    },
+    {
       "segment": "eye_tracking_osc_override",
       "replaced_by": "headset.eye_tracking.content.forward_to_vrchat",
       "reason": "setting was replaced by headset.eye_tracking.content.forward_to_vrchat"

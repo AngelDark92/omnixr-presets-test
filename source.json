@@ -2,7 +2,7 @@
   "format_version": 1,
   "display_name": "OmniXR presets test",
   "description": "Test source for the OmniXR preset browser. Contains one test preset, not tuned recommendations.",
-  "source_version": "0.2.0",
+  "source_version": "0.3.0",
   "license": "CC0-1.0",
   "maintainers": ["AngelDark92"]
 }

@@ -1,0 +1,48 @@
+{
+  "id": "load-diff-test",
+  "revision": 1,
+  "headset_id": "galaxy_xr",
+  "title": "Load diff test - not a recommendation",
+  "description": "A test preset whose values differ from the default session, to try the preview and Load changes. Not tuned and not measured.",
+  "authors": [
+    "AngelDark92"
+  ],
+  "tested_app_version": "1.0.0-dev.3",
+  "tested_streaming_host": "SteamVr",
+  "transport": "Video",
+  "codec": "Hevc",
+  "hardware": {
+    "ram_mib": 32768
+  },
+  "changelog": "First revision: test values that differ from the defaults.",
+  "settings": [
+    {
+      "path": ["video", "transport", "variant"],
+      "value": "Video"
+    },
+    {
+      "path": ["video", "preferred_codec", "variant"],
+      "value": "Hevc"
+    },
+    {
+      "path": ["video", "fov_crop", "horizontal_retained_percent"],
+      "value": 100.0
+    },
+    {
+      "path": ["video", "fov_crop", "vertical_retained_percent"],
+      "value": 100.0
+    },
+    {
+      "path": ["video", "bitrate", "mode", "ConstantMbps"],
+      "value": 200
+    },
+    {
+      "path": ["video", "foveated_encoding", "content", "fovea_quality", "Custom"],
+      "value": 12.0
+    },
+    {
+      "path": ["video", "foveated_encoding", "content", "falloff_slope"],
+      "value": 0.02
+    }
+  ]
+}

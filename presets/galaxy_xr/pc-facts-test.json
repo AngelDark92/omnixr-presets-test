@@ -1,0 +1,52 @@
+{
+  "id": "pc-facts-test",
+  "revision": 1,
+  "headset_id": "galaxy_xr",
+  "title": "PC facts test preset",
+  "description": "",
+  "authors": [
+    "AngelDark92"
+  ],
+  "tested_app_version": "1.0.0-dev.3",
+  "tested_streaming_host": "SteamVr",
+  "transport": "Video",
+  "codec": "Hevc",
+  "hardware": {
+    "ram_mib": 32768
+  },
+  "changelog": "Test of the hardware export with a corrected RAM value.",
+  "settings": [
+    {
+      "path": [
+        "video",
+        "fov_crop",
+        "horizontal_retained_percent"
+      ],
+      "value": 100.0
+    },
+    {
+      "path": [
+        "video",
+        "fov_crop",
+        "vertical_retained_percent"
+      ],
+      "value": 100.0
+    },
+    {
+      "path": [
+        "video",
+        "preferred_codec",
+        "variant"
+      ],
+      "value": "Hevc"
+    },
+    {
+      "path": [
+        "video",
+        "transport",
+        "variant"
+      ],
+      "value": "Video"
+    }
+  ]
+}
